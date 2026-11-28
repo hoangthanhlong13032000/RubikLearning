@@ -1,0 +1,4 @@
+<resources>
+    <!-- Compose vẽ toàn bộ giao diện; theme XML chỉ lo cửa sổ lúc khởi động. -->
+    <style name="Theme.RubikLearning" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
