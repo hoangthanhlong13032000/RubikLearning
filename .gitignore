@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Khoá ký bản phát hành
+keystore.properties
+*.jks
+*.keystore

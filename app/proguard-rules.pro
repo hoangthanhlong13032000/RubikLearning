@@ -19,3 +19,7 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Giữ số dòng để đọc được stack trace (giải mã bằng mapping.txt của đúng bản phát hành).
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile

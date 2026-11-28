@@ -11,6 +11,7 @@ scripts/test.sh            # unit test cả 3 module, chỉ in tóm tắt + test
 scripts/test.sh domain     # một module: domain | data | app
 scripts/test.sh --build    # test rồi build APK debug
 ./gradlew :app:installPreview   # bản tối ưu R8 ký key debug, để đánh giá độ mượt
+./gradlew :app:assembleRelease  # APK phát hành; ký theo keystore.properties (không commit, không đọc nội dung)
 ```
 
 - JDK: `scripts/test.sh` tự tìm JDK 21. Gọi `./gradlew` trực tiếp thì cần
