@@ -20,6 +20,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import htlong.xiii.rubiklearning.di.AppViewModelFactory
 import htlong.xiii.rubiklearning.presentation.components.CubeScaffold
+import htlong.xiii.rubiklearning.presentation.components.SetupCard
 import htlong.xiii.rubiklearning.presentation.components.player.AlgorithmPlayer
 import htlong.xiii.rubiklearning.presentation.components.player.AnimatedCube
 
@@ -70,14 +72,28 @@ fun AlgorithmDetailScreen(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(item.group.name, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    state.showingSetup?.let {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Đang xem setup", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                            TextButton(onClick = viewModel::showAlgorithm) { Text("Quay lại công thức") }
+                        }
+                    }
                     state.player.playback?.let { pb ->
                         AlgorithmPlayer(
                             pb, state.player.isPlaying, state.speed,
                             onRestart = player::restart, onBack = player::stepBack, onTogglePlay = player::togglePlay,
                             onForward = player::stepForward, onSpeedChange = viewModel::setSpeed,
+                            title = if (state.showingSetup != null) "Setup" else "Công thức",
                         )
                     }
                     item.algorithm.note?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+
+                    SetupCard(
+                        prefix = item.algorithm.prefix,
+                        chosenSetup = item.chosenSetup,
+                        shortSetup = item.shortSetup,
+                        onPreview = viewModel::previewSetup,
+                    )
 
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text("Đã thuộc", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))

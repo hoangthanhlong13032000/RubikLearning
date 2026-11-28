@@ -112,4 +112,30 @@ class AlternativeAlgsTool {
         File(output!!).writeText(out.joinToString("\n") + "\n")
         println(out.groupingBy { it.substringBefore('|') }.eachCount())
     }
+
+    /**
+     * Kiểm chứng setup: "id|setup" (id có thể là *F2L / *OLL / *PLL để tự tìm trường hợp).
+     *   ./gradlew :data:testDebugUnitTest --tests '*AlternativeAlgsTool*' -Dsetups.in=in.txt -Dsetups.out=out.txt
+     * Ra "OK|id|setup" khi làm setup, chỉnh U rồi làm công thức chính của id là xong bước đó; không thì "BỎ|...".
+     */
+    @Test fun `kiểm chứng setup`() {
+        val input = System.getProperty("setups.in")
+        val output = System.getProperty("setups.out")
+        assumeTrue("chỉ chạy khi có -Dsetups.in và -Dsetups.out", input != null && output != null)
+        val out = File(input!!).readLines().filter { it.isNotBlank() }.map { line ->
+            val (expected, setup) = line.split("|", limit = 2)
+            try { Alg.parse(setup) } catch (e: Alg.ParseException) { return@map "BỎ|$expected|$setup|ký hiệu lạ" }
+            val candidates = if (expected.startsWith("*")) {
+                library.algorithms.filter { kind(it)?.name == expected.drop(1) && !it.id.startsWith("2") }
+            } else listOfNotNull(library.algorithms.firstOrNull { it.id == expected })
+            val hit = candidates.firstOrNull { a ->
+                val done = ContentChecks.doneCheck(setOf[a.groupId], a.groupId) ?: return@firstOrNull false
+                ContentChecks.solvesAfterSetup(a.prefix, setup, a.algs.first(), done)
+            }
+            if (hit == null) "BỎ|$expected|$setup|không tạo ra tình huống mà công thức chính giải"
+            else "OK|${hit.id}|${Alg.normalize(setup)}"
+        }
+        File(output!!).writeText(out.joinToString("\n") + "\n")
+        println(out.groupingBy { it.substringBefore('|') }.eachCount())
+    }
 }

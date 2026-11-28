@@ -2,6 +2,7 @@ package htlong.xiii.rubiklearning.data.content
 
 import htlong.xiii.rubiklearning.domain.cube.CubeState
 import htlong.xiii.rubiklearning.domain.cube.Cubie
+import htlong.xiii.rubiklearning.domain.cube.LastLayer
 import htlong.xiii.rubiklearning.domain.cube.Vec3
 
 /**
@@ -46,5 +47,25 @@ internal object ContentChecks {
             val inv = t.frame().transpose()
             pair.joinToString("|") { h -> t.cubies.first { it.home == h }.let { "${inv * it.pos}${inv * it.rot}" } }
         }
+    }
+
+    /**
+     * Setup có tạo đúng tình huống mà [alg] giải không: từ khối đã giải (cầm theo [prefix]) làm [setup],
+     * chỉnh U từ 0 tới 3 lượt rồi làm [alg], thì [done] phải đúng. Setup không được làm sẵn xong [done].
+     */
+    fun solvesAfterSetup(prefix: String, setup: String, alg: String, done: (CubeState) -> Boolean): Boolean {
+        val s = CubeState.SOLVED.apply(prefix).apply(setup)
+        if (done(s) || !yellowOnTop(s)) return false
+        return (0 until 4).any { k -> done(s.apply(List(k) { "U" }.joinToString(" ")).apply(alg)) }
+    }
+
+    /** Điều kiện "đã xong bước này" theo loại công thức. */
+    fun doneCheck(set: htlong.xiii.rubiklearning.domain.library.AlgSet?, groupId: String): ((CubeState) -> Boolean)? = when {
+        set == htlong.xiii.rubiklearning.domain.library.AlgSet.OLL || groupId == "2oll-corner" ->
+            { st -> LastLayer.isOriented(st) && LastLayer.isF2LSolved(st) }
+        set == htlong.xiii.rubiklearning.domain.library.AlgSet.PLL || groupId.startsWith("2pll") ->
+            { st -> LastLayer.isSolvedUpToAuf(st) }
+        set == htlong.xiii.rubiklearning.domain.library.AlgSet.F2L -> { st -> LastLayer.isF2LSolved(st) }
+        else -> null
     }
 }

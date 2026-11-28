@@ -27,7 +27,7 @@ object ContentJson {
         val groupIds = groups.map { it.id }.toSet()
         val algorithms = dto.algorithms.map {
             require(it.group in groupIds) { "${it.id}: nhóm \"${it.group}\" không tồn tại" }
-            Algorithm(it.id, it.group, it.name, it.algs, it.prefix, StickerMask.valueOf(it.mask), it.note)
+            Algorithm(it.id, it.group, it.name, it.algs, it.prefix, StickerMask.valueOf(it.mask), it.note, it.setup)
         }
         return Library(groups, algorithms)
     }
@@ -52,6 +52,7 @@ object ContentJson {
         val prefix: String = "",
         val mask: String = "ALL",
         val note: String? = null,
+        val setup: String? = null,
     )
 
     @Serializable private data class LessonsDto(val tracks: List<TrackDto>)

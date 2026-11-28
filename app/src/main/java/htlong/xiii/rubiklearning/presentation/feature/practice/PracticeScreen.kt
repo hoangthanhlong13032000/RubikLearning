@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import htlong.xiii.rubiklearning.di.AppViewModelFactory
 import htlong.xiii.rubiklearning.presentation.components.CubeScaffold
+import htlong.xiii.rubiklearning.presentation.components.SetupCard
 import htlong.xiii.rubiklearning.presentation.components.player.AlgorithmPlayer
 import htlong.xiii.rubiklearning.presentation.components.player.AnimatedCube
 
@@ -74,6 +75,7 @@ fun PracticeScreen(viewModel: PracticeViewModel = viewModel(factory = AppViewMod
                 Text(card.item.algorithm.name, style = MaterialTheme.typography.titleMedium)
                 Text(card.item.chosenAlg, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.headlineSmall)
                 card.item.algorithm.note?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                SetupCard(prefix = card.item.algorithm.prefix, chosenSetup = card.item.chosenSetup, shortSetup = card.item.shortSetup)
                 state.player.playback?.let { pb ->
                     AlgorithmPlayer(
                         pb, state.player.isPlaying, state.speed,

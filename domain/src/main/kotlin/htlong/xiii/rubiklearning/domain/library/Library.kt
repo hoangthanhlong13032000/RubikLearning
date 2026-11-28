@@ -1,5 +1,6 @@
 package htlong.xiii.rubiklearning.domain.library
 
+import htlong.xiii.rubiklearning.domain.cube.Alg
 import htlong.xiii.rubiklearning.domain.cube.StickerMask
 import kotlinx.coroutines.flow.Flow
 
@@ -31,6 +32,11 @@ data class Algorithm(
     val prefix: String,
     val mask: StickerMask,
     val note: String? = null,
+    /**
+     * Chuỗi xoay ngắn để tạo tình huống từ khối đã giải (cầm theo [prefix]), nếu có. Có thể cần chỉnh U
+     * trước khi làm công thức. Khác với [setupFor], vốn là công thức chạy ngược nên khớp tuyệt đối.
+     */
+    val setup: String? = null,
 ) {
     init {
         require(algs.isNotEmpty()) { "$id không có công thức nào" }
@@ -58,4 +64,13 @@ data class LibraryItem(
     val group: AlgGroup,
     val chosenAlg: String,
     val learned: Boolean,
-)
+) {
+    /** Setup khớp tuyệt đối với cách đang chọn: làm setup này rồi làm [chosenAlg] là khối về đã giải. */
+    val chosenSetup: String get() = setupFor(chosenAlg)
+
+    /** Setup ngắn trong dữ liệu, chỉ khi nó khác [chosenSetup] (không thì hiện hai lần cùng một chuỗi). */
+    val shortSetup: String? get() = algorithm.setup?.takeIf { Alg.normalize(it) != chosenSetup }
+}
+
+/** Chuỗi xoay tạo ra tình huống mà [alg] giải: chạy ngược [alg] (đã rút gọn). */
+fun setupFor(alg: String): String = Alg.toString(Alg.simplify(Alg.invert(Alg.parse(alg))))

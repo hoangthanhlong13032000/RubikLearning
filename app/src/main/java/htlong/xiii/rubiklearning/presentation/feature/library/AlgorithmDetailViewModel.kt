@@ -3,7 +3,10 @@ package htlong.xiii.rubiklearning.presentation.feature.library
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import htlong.xiii.rubiklearning.domain.cube.Alg
+import htlong.xiii.rubiklearning.domain.cube.CubeState
 import htlong.xiii.rubiklearning.domain.library.LibraryItem
+import htlong.xiii.rubiklearning.domain.player.Playback
 import htlong.xiii.rubiklearning.domain.settings.PlaybackSpeed
 import htlong.xiii.rubiklearning.domain.usecase.ChooseAlgUseCase
 import htlong.xiii.rubiklearning.domain.usecase.ObserveLibraryItemUseCase
@@ -25,6 +28,8 @@ data class AlgorithmDetailUiState(
     val notFound: Boolean = false,
     val player: PlayerState = PlayerState(),
     val speed: PlaybackSpeed = PlaybackSpeed.NORMAL,
+    /** Setup đang được phát trên khối (thay cho công thức), hoặc null. */
+    val showingSetup: String? = null,
 )
 
 /** Chi tiết một trường hợp: phát trên khối 3D, chọn cách xoay, đánh dấu đã thuộc. */
@@ -44,10 +49,11 @@ class AlgorithmDetailViewModel(
     private val item = MutableStateFlow<LibraryItem?>(null)
     private val notFound = MutableStateFlow(false)
     private val speed = MutableStateFlow(PlaybackSpeed.NORMAL)
+    private val showingSetup = MutableStateFlow<String?>(null)
     private var loadedAlg: String? = null
 
-    val state: StateFlow<AlgorithmDetailUiState> = combine(item, notFound, player.state, speed) { i, nf, p, s ->
-        AlgorithmDetailUiState(i, nf, p, s)
+    val state: StateFlow<AlgorithmDetailUiState> = combine(item, notFound, player.state, speed, showingSetup) { i, nf, p, s, su ->
+        AlgorithmDetailUiState(i, nf, p, s, su)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, AlgorithmDetailUiState())
 
     init {
@@ -59,6 +65,7 @@ class AlgorithmDetailViewModel(
                 // Chỉ nạp lại khối khi cách xoay đổi, không phải mỗi lần đánh dấu đã thuộc.
                 if (i != null && i.chosenAlg != loadedAlg) {
                     loadedAlg = i.chosenAlg
+                    showingSetup.value = null
                     load(i)
                 }
             }
@@ -67,6 +74,21 @@ class AlgorithmDetailViewModel(
 
     fun choose(alg: String) {
         viewModelScope.launch { chooseAlg(id, alg) }
+    }
+
+    /** Phát setup trên khối, bắt đầu từ khối đã giải: người học xem cách tạo ra tình huống. */
+    fun previewSetup(setup: String) {
+        val i = item.value ?: return
+        showingSetup.value = setup
+        player.load(Playback(CubeState.SOLVED.apply(i.algorithm.prefix), Alg.parse(setup)), i.algorithm.mask)
+        player.togglePlay()
+    }
+
+    /** Quay lại phát công thức. */
+    fun showAlgorithm() {
+        val i = item.value ?: return
+        showingSetup.value = null
+        load(i)
     }
 
     fun toggleLearned(learned: Boolean) {

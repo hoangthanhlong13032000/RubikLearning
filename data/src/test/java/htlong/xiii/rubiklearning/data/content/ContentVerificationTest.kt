@@ -195,6 +195,27 @@ class ContentVerificationTest {
         assertEquals(41, keys.values.toSet().size)
     }
 
+    // ---- Setup ----
+
+    @Test fun `setup ngắn - làm setup, chỉnh U rồi làm công thức chính thì xong bước đó`() {
+        val withSetup = library.algorithms.filter { it.setup != null }
+        assertTrue("phải có setup cho OLL, PLL, F2L", withSetup.size >= 57 + 21 + 41)
+        val errors = withSetup.mapNotNull { a ->
+            val done = ContentChecks.doneCheck(groupSet[a.groupId], a.groupId) ?: return@mapNotNull "${a.id}: không kiểm được loại này"
+            a.algs.filterNot { ContentChecks.solvesAfterSetup(a.prefix, a.setup!!, it, done) }
+                .takeIf { it.isNotEmpty() }?.let { "${a.id} setup [${a.setup}] không khớp với: $it" }
+        }
+        if (errors.isNotEmpty()) fail(errors.joinToString("\n"))
+    }
+
+    @Test fun `setup theo cách đang chọn - làm setup rồi làm công thức là về đúng khối ban đầu`() {
+        forEachAlg(library.algorithms) { a, alg ->
+            val start = CubeState.SOLVED.apply(a.prefix)
+            val back = start.apply(htlong.xiii.rubiklearning.domain.library.setupFor(alg)).apply(alg)
+            assertTrue(back.sameColorsAs(start))
+        }
+    }
+
     // ---- Bộ giải ----
 
     @Test fun `bộ giải CFOP giải được khối xáo ngẫu nhiên bằng công thức trong thư viện`() {

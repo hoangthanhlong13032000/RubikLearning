@@ -49,10 +49,11 @@ fun AlgorithmPlayer(
     onForward: () -> Unit,
     onSpeedChange: (PlaybackSpeed) -> Unit,
     modifier: Modifier = Modifier,
+    title: String = "Công thức",
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Công thức", style = MaterialTheme.typography.titleSmall)
+            Text(title, style = MaterialTheme.typography.titleSmall)
             Text("${playback.index} / ${playback.moves.size}", style = MaterialTheme.typography.labelLarge)
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
