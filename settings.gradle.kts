@@ -21,3 +21,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Rubik Learning"
 include(":app")
+include(":domain")
+include(":data")

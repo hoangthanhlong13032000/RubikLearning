@@ -1,0 +1,54 @@
+# Kiến trúc
+
+App theo Clean Architecture, tách thành 3 module Gradle. Phụ thuộc chỉ đi **vào trong**:
+
+```
+:app (presentation + DI)  ──►  :data  ──►  :domain
+         └───────────────────────────────►  :domain
+```
+
+| Module | Loại | Chứa gì | Không được phụ thuộc |
+|---|---|---|---|
+| `:domain` | Kotlin/JVM thuần | Mô hình khối (`domain/cube`), quy tắc phát công thức (`domain/player`), interface repository (`domain/settings`…), use case (`domain/usecase`) | Android, Compose, `:data`, `:app` |
+| `:data` | Android library | Hiện thực các interface repository: DataStore (cài đặt); sau này assets JSON (thư viện công thức), Room (lịch sử bấm giờ) | `:app` |
+| `:app` | Android app | `presentation/` (Compose + ViewModel), `di/` (ghép các tầng) | — |
+
+Vì `:domain` là module JVM thuần, Gradle chặn luôn việc lỡ tay import Android vào tầng nghiệp vụ.
+
+## Trong `:app`
+
+```
+di/AppContainer.kt            composition root: tạo repository → use case
+di/ViewModelFactories.kt      factory cho mọi ViewModel
+presentation/
+  navigation/                 6 tab, NavHost
+  theme/                      Material 3, màu sticker
+  components/cube/            Cube3DView (Canvas) + CubeProjection (toán chiếu thuần, có test)
+  components/player/          AlgorithmPlayer (thanh phát công thức, không trạng thái)
+  feature/<tab>/              mỗi tab: Screen (nối ViewModel) + Content (UI thuần) + ViewModel + UiState
+```
+
+Quy ước cho mỗi màn:
+- **ViewModel** chỉ gọi use case, giữ một `StateFlow<UiState>` duy nhất. Không giữ `Context`, không import Compose.
+- **Screen** lấy ViewModel và nối sự kiện; **Content** là composable thuần nhận state + lambda, để preview và test được.
+- Animation quay lớp do UI chạy; khi xong UI gọi `onTurnFinished(turnId)` để ViewModel ghi lượt đó vào khối.
+
+## Quy ước toạ độ khối
+
+Giống CSS 3D để đối chiếu dễ với bản web tham khảo: x sang phải, **y hướng xuống**, z hướng về người nhìn.
+`Move.turns` tính theo chiều trục, không theo chiều kim đồng hồ của ký hiệu (vd. `U` có `turns = -1`).
+
+## Test
+
+```bash
+./gradlew :domain:test :app:testDebugUnitTest
+```
+
+Mọi quy tắc nghiệp vụ nằm ở `:domain` nên test chạy trên JVM, không cần emulator.
+
+## Thêm một tính năng mới
+
+1. `:domain`: model + interface repository (nếu cần dữ liệu) + use case.
+2. `:data`: hiện thực repository.
+3. `di/AppContainer`: tạo repository và use case.
+4. `:app/presentation/feature/<tên>`: UiState, ViewModel (thêm vào `AppViewModelFactory`), Screen/Content.

@@ -1,0 +1,31 @@
+// Tầng data: hiện thực các interface repository của domain bằng nguồn dữ liệu Android
+// (DataStore; sau này thêm assets JSON cho thư viện công thức, Room cho lịch sử bấm giờ).
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.serialization)
+}
+
+android {
+    namespace = "htlong.xiii.rubiklearning.data"
+    compileSdk {
+        version = release(36)
+    }
+    defaultConfig {
+        minSdk = 24
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+    kotlinOptions {
+        jvmTarget = "11"
+    }
+}
+
+dependencies {
+    implementation(project(":domain"))
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.kotlinx.serialization.json)
+    testImplementation(libs.junit)
+}
