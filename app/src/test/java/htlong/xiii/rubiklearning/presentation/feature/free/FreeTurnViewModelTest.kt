@@ -50,9 +50,9 @@ class FreeTurnViewModelTest {
     /** Giả lập UI: quay xong mọi lượt đang chờ. */
     private fun finishAllTurns(limit: Int = 100) {
         repeat(limit) {
-            val s = vm.state.value
+            val s = vm.state.value.player
             if (s.turn == null) return
-            vm.onTurnFinished(s.turnId)
+            vm.player.onTurnFinished(s.turnId)
         }
         error("Lượt quay không dừng")
     }
@@ -61,36 +61,36 @@ class FreeTurnViewModelTest {
         vm.turn(Move.of(MoveBase.R))
         vm.turn(Move.of(MoveBase.U))
         vm.turn(Move.of(MoveBase.R, -1))
-        assertEquals("R", vm.state.value.turn?.name) // chỉ một lượt quay cùng lúc
+        assertEquals("R", vm.state.value.player.turn?.name) // chỉ một lượt quay cùng lúc
         finishAllTurns()
-        assertEquals(CubeState.SOLVED.apply("R U R'"), vm.state.value.cube)
+        assertEquals(CubeState.SOLVED.apply("R U R'"), vm.state.value.player.cube)
     }
 
     @Test fun `lời báo xong của lượt đã huỷ bị bỏ qua`() {
         vm.turn(Move.of(MoveBase.R))
-        val staleId = vm.state.value.turnId
+        val staleId = vm.state.value.player.turnId
         vm.resetCube()
-        vm.onTurnFinished(staleId)
-        assertEquals(CubeState.SOLVED, vm.state.value.cube)
-        assertNull(vm.state.value.turn)
+        vm.player.onTurnFinished(staleId)
+        assertEquals(CubeState.SOLVED, vm.state.value.player.cube)
+        assertNull(vm.state.value.player.turn)
     }
 
     @Test fun `xáo trộn đặt khối ngay, không quay từng lượt`() {
         vm.scramble()
         val s = vm.state.value
-        assertNull(s.turn)
+        assertNull(s.player.turn)
         assertNotNull(s.scramble)
-        assertFalse(s.cube.isSolved())
+        assertFalse(s.player.cube.isSolved())
     }
 
     @Test fun `phát công thức tới hết thì khối được giải và tự dừng`() {
         vm.onAlgInputChange("R U R' U R U2 R'")
         vm.loadAlgorithm()
-        assertFalse(vm.state.value.cube.isSolved())
-        vm.togglePlay()
-        assertTrue(vm.state.value.isPlaying)
+        assertFalse(vm.state.value.player.cube.isSolved())
+        vm.player.togglePlay()
+        assertTrue(vm.state.value.player.isPlaying)
         finishAllTurns()
-        val s = vm.state.value
+        val s = vm.state.value.player
         assertTrue(s.isSolved)
         assertFalse(s.isPlaying)
         assertTrue(s.playback!!.isFinished)
@@ -99,27 +99,27 @@ class FreeTurnViewModelTest {
     @Test fun `tiến rồi lùi về đúng khối ban đầu`() {
         vm.onAlgInputChange("F R U R' U' F'")
         vm.loadAlgorithm()
-        val start = vm.state.value.cube
-        repeat(3) { vm.stepForward(); finishAllTurns() }
-        assertEquals(3, vm.state.value.playback!!.index)
-        repeat(3) { vm.stepBack(); finishAllTurns() }
-        assertEquals(0, vm.state.value.playback!!.index)
-        assertEquals(start, vm.state.value.cube)
+        val start = vm.state.value.player.cube
+        repeat(3) { vm.player.stepForward(); finishAllTurns() }
+        assertEquals(3, vm.state.value.player.playback!!.index)
+        repeat(3) { vm.player.stepBack(); finishAllTurns() }
+        assertEquals(0, vm.state.value.player.playback!!.index)
+        assertEquals(start, vm.state.value.player.cube)
     }
 
     @Test fun `xoay tay trong lúc phát thì bỏ trình phát`() {
         vm.onAlgInputChange("R U")
         vm.loadAlgorithm()
         vm.turn(Move.of(MoveBase.F))
-        assertNull(vm.state.value.playback)
+        assertNull(vm.state.value.player.playback)
     }
 
     @Test fun `công thức sai hiện lỗi và giữ nguyên khối`() {
         vm.onAlgInputChange("R Q")
         vm.loadAlgorithm()
         assertNotNull(vm.state.value.algError)
-        assertNull(vm.state.value.playback)
-        assertEquals(CubeState.SOLVED, vm.state.value.cube)
+        assertNull(vm.state.value.player.playback)
+        assertEquals(CubeState.SOLVED, vm.state.value.player.cube)
     }
 
     @Test fun `đổi tốc độ được lưu lại`() {

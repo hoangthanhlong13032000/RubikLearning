@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "tracks": [
+    {
+      "id": "beginner",
+      "name": "Người mới",
+      "description": "Giải trọn khối theo 7 bước, mỗi bước chỉ cần vài công thức ngắn.",
+      "lessons": [
+        {
+          "id": "cross",
+          "title": "1. Chữ thập trắng",
+          "goal": "Đưa 4 cạnh trắng lên mặt trên, màu hông của mỗi cạnh trùng với tâm mặt bên.",
+          "body": [
+            "Cầm khối với tâm trắng ở trên. Các tâm không bao giờ đổi chỗ với nhau, nên tâm trắng luôn cho biết đâu là mặt trắng.",
+            "Một cạnh trắng có hai màu: trắng và một màu hông. Chỉ khi màu hông trùng với tâm mặt bên thì cạnh đó mới nằm đúng chỗ.",
+            "Bước này chủ yếu dựa vào quan sát. Xoay tầng dưới để đưa cạnh cần tìm tới ngay dưới chỗ của nó, rồi đưa nó lên. Ba tình huống dưới đây là hay gặp nhất."
+          ],
+          "cases": [
+            { "id": "cross-bottom", "name": "Cạnh ở tầng dưới, ô trắng quay xuống", "alg": "F2", "prefix": "", "mask": "CROSS" },
+            { "id": "cross-middle", "name": "Cạnh ở tầng giữa", "alg": "R", "prefix": "", "mask": "CROSS" },
+            { "id": "cross-flipped", "name": "Cạnh đúng chỗ nhưng bị lật", "alg": "F U' R U", "prefix": "", "mask": "CROSS" }
+          ]
+        },
+        {
+          "id": "corners",
+          "title": "2. Góc trắng",
+          "goal": "Hoàn thành cả tầng trắng: 4 góc trắng vào đúng chỗ, màu hông khớp với tâm.",
+          "body": [
+            "Lật khối cho mặt trắng xuống dưới. Từ bước này trở đi luôn giữ mặt trắng ở dưới.",
+            "Tìm một góc có màu trắng ở tầng trên. Xoay U để góc đó nằm ngay trên chỗ của nó (ở trước bên phải), rồi dùng một trong ba công thức tuỳ hướng ô trắng.",
+            "Nếu một góc trắng bị kẹt sai chỗ ở tầng dưới, làm R U R' một lần để đẩy nó lên tầng trên rồi làm lại."
+          ],
+          "cases": [
+            { "id": "corner-right", "name": "Ô trắng quay sang phải", "alg": "R U R'", "prefix": "z2", "mask": "FIRST_LAYER" },
+            { "id": "corner-front", "name": "Ô trắng quay ra trước", "alg": "F' U' F", "prefix": "z2", "mask": "FIRST_LAYER" },
+            { "id": "corner-up", "name": "Ô trắng quay lên trên", "alg": "R U2 R' U' R U R'", "prefix": "z2", "mask": "FIRST_LAYER" }
+          ]
+        },
+        {
+          "id": "middle",
+          "title": "3. Tầng giữa",
+          "goal": "Đưa 4 cạnh không có màu vàng vào tầng giữa. Xong bước này là xong 2 tầng.",
+          "body": [
+            "Tìm một cạnh ở tầng trên không có màu vàng. Xoay U để màu mặt trước của nó trùng với tâm trước (tạo thành chữ T ngược).",
+            "Nhìn màu mặt trên của cạnh: nếu trùng tâm bên phải thì đưa sang phải, trùng tâm bên trái thì đưa sang trái.",
+            "Nếu cạnh nằm sai chỗ trong tầng giữa, làm một trong hai công thức để đẩy nó lên rồi làm lại."
+          ],
+          "cases": [
+            { "id": "mid-right", "name": "Đưa cạnh sang phải", "alg": "U R U' R' U' F' U F", "prefix": "z2", "mask": "F2L" },
+            { "id": "mid-left", "name": "Đưa cạnh sang trái", "alg": "U' L' U L U F U' F'", "prefix": "z2", "mask": "F2L" }
+          ]
+        },
+        {
+          "id": "yellow-cross",
+          "title": "4. Chữ thập vàng",
+          "goal": "Lật 4 cạnh tầng trên cho ô vàng ngửa lên, thành dấu cộng vàng.",
+          "body": [
+            "Chỉ nhìn 4 cạnh của mặt vàng (bỏ qua các góc). Sẽ gặp một trong ba hình: dấu chấm, chữ L, hoặc đường thẳng.",
+            "Đường thẳng: đặt nằm ngang rồi làm F R U R' U' F'.",
+            "Chữ L: đặt ở góc sau bên trái rồi làm f R U R' U' f'. Dấu chấm: làm lần lượt hai công thức trên."
+          ],
+          "cases": [
+            { "id": "yc-line", "name": "Đường thẳng", "alg": "F R U R' U' F'", "prefix": "z2", "mask": "YELLOW_CROSS" },
+            { "id": "yc-l", "name": "Chữ L", "alg": "f R U R' U' f'", "prefix": "z2", "mask": "YELLOW_CROSS" },
+            { "id": "yc-dot", "name": "Dấu chấm", "alg": "F R U R' U' F' f R U R' U' f'", "prefix": "z2", "mask": "YELLOW_CROSS" }
+          ]
+        },
+        {
+          "id": "yellow-edges",
+          "title": "5. Cạnh vàng đúng chỗ",
+          "goal": "Màu hông của 4 cạnh vàng khớp với tâm các mặt bên.",
+          "body": [
+            "Xoay U cho tới khi có ít nhất 2 cạnh khớp màu với tâm.",
+            "Nếu hai cạnh khớp nằm kề nhau: đặt chúng ở sau và bên phải. Nếu nằm đối nhau: làm công thức một lần từ bất kỳ hướng nào, sẽ ra trường hợp kề nhau.",
+            "Công thức dưới đây đổi chỗ cạnh trước và cạnh trái. Các góc có thể bị xáo nhẹ, chưa cần quan tâm."
+          ],
+          "cases": [
+            { "id": "ye-swap", "name": "Đổi cạnh trước và cạnh trái", "alg": "R U R' U R U2 R' U", "prefix": "z2", "mask": "LL_EDGES" }
+          ]
+        },
+        {
+          "id": "yellow-corners-place",
+          "title": "6. Góc vàng đúng chỗ",
+          "goal": "Đưa 4 góc vàng về đúng vị trí (chưa cần đúng hướng).",
+          "body": [
+            "Một góc đúng chỗ khi ba màu của nó trùng với ba tâm quanh nó, bất kể ô vàng đang quay về đâu.",
+            "Tìm một góc đã đúng chỗ, đặt nó ở trước bên phải rồi làm công thức. Ba góc còn lại sẽ xoay vòng. Lặp lại tối đa hai lần.",
+            "Nếu chưa góc nào đúng chỗ, làm công thức một lần từ hướng bất kỳ rồi tìm lại."
+          ],
+          "cases": [
+            { "id": "ycp-cycle", "name": "Xoay vòng 3 góc", "alg": "U R U' L' U R' U' L", "prefix": "z2", "mask": "ALL" }
+          ]
+        },
+        {
+          "id": "yellow-corners-twist",
+          "title": "7. Xoay góc vàng",
+          "goal": "Lật cả 4 góc cho ô vàng ngửa lên. Khối được giải xong.",
+          "body": [
+            "Đặt một góc chưa ngửa ở trước bên phải. Lặp R' D' R D cho tới khi ô vàng của góc đó ngửa lên (2 hoặc 4 lần).",
+            "Chỉ xoay U để đưa góc chưa ngửa tiếp theo tới trước bên phải, rồi lặp lại. Không xoay cả khối.",
+            "Giữa chừng hai tầng dưới trông như bị phá. Cứ tiếp tục: khi góc cuối cùng ngửa lên, mọi thứ tự trở về đúng chỗ."
+          ],
+          "cases": [
+            { "id": "yct-two", "name": "Ví dụ: hai góc kề nhau cần xoay", "alg": "R' D' R D R' D' R D U R' D' R D R' D' R D R' D' R D R' D' R D U'", "prefix": "z2", "mask": "ALL" }
+          ]
+        }
+      ]
+    }
+  ]
+}

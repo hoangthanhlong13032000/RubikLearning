@@ -1,0 +1,83 @@
+package htlong.xiii.rubiklearning.presentation.feature.library
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import htlong.xiii.rubiklearning.domain.cube.CubeState
+import htlong.xiii.rubiklearning.domain.cube.StickerMask
+import htlong.xiii.rubiklearning.domain.library.AlgSet
+import htlong.xiii.rubiklearning.domain.library.LibraryItem
+import htlong.xiii.rubiklearning.domain.usecase.ObserveLibraryUseCase
+import htlong.xiii.rubiklearning.domain.usecase.PrepareAlgorithmUseCase
+import htlong.xiii.rubiklearning.domain.usecase.SetLearnedUseCase
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class LibraryCard(
+    val id: String,
+    val name: String,
+    val alg: String,
+    val learned: Boolean,
+    /** Khối của tình huống, để vẽ sơ đồ tầng trên. */
+    val preview: CubeState,
+    val mask: StickerMask,
+)
+
+data class LibrarySection(val title: String, val cards: List<LibraryCard>)
+
+data class LibraryUiState(
+    val loading: Boolean = true,
+    val sets: List<AlgSet> = emptyList(),
+    val selected: AlgSet = AlgSet.TRIGGER,
+    val sections: List<LibrarySection> = emptyList(),
+    val learnedCount: Int = 0,
+    val totalCount: Int = 0,
+)
+
+class LibraryViewModel(
+    observeLibrary: ObserveLibraryUseCase,
+    private val prepareAlgorithm: PrepareAlgorithmUseCase,
+    private val setLearned: SetLearnedUseCase,
+) : ViewModel() {
+
+    private val selected = MutableStateFlow<AlgSet?>(null)
+
+    // Khối tình huống chỉ phụ thuộc công thức đã chọn; nhớ lại để không tính lại mỗi lần đánh dấu đã thuộc.
+    private val previewCache = HashMap<String, CubeState>()
+
+    val state: StateFlow<LibraryUiState> = combine(observeLibrary(), selected) { items, sel ->
+        val sets = AlgSet.entries.filter { s -> items.any { it.group.set == s } }
+        val current = sel ?: sets.firstOrNull() ?: AlgSet.TRIGGER
+        val inSet = items.filter { it.group.set == current }
+        LibraryUiState(
+            loading = false,
+            sets = sets,
+            selected = current,
+            sections = inSet.groupBy { it.group }.map { (g, list) -> LibrarySection(g.name, list.map(::toCard)) },
+            learnedCount = inSet.count { it.learned },
+            totalCount = inSet.size,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryUiState())
+
+    fun select(set: AlgSet) {
+        selected.value = set
+    }
+
+    fun toggleLearned(id: String, learned: Boolean) {
+        viewModelScope.launch { setLearned(id, learned) }
+    }
+
+    private fun toCard(item: LibraryItem): LibraryCard {
+        val a = item.algorithm
+        val preview = previewCache.getOrPut(a.id + "|" + item.chosenAlg) {
+            when (val r = prepareAlgorithm(item.chosenAlg, a.prefix)) {
+                is PrepareAlgorithmUseCase.Result.Ready -> r.playback.start
+                is PrepareAlgorithmUseCase.Result.Invalid -> CubeState.SOLVED
+            }
+        }
+        return LibraryCard(a.id, a.name, item.chosenAlg, item.learned, preview, a.mask)
+    }
+}

@@ -4,6 +4,7 @@ import htlong.xiii.rubiklearning.domain.cube.Axis
 import htlong.xiii.rubiklearning.domain.cube.CubeState
 import htlong.xiii.rubiklearning.domain.cube.Face
 import htlong.xiii.rubiklearning.domain.cube.Mat3
+import htlong.xiii.rubiklearning.domain.cube.StickerMask
 import htlong.xiii.rubiklearning.domain.cube.Move
 import htlong.xiii.rubiklearning.domain.cube.Vec3
 import kotlin.math.cos
@@ -20,8 +21,11 @@ data class ViewAngles(val yaw: Float = -35f, val pitch: Float = -28f) {
 /** Một lượt đang quay dở: [progress] từ 0 tới 1. */
 data class TurnAnimation(val move: Move, val progress: Float)
 
-/** Một tứ giác cần vẽ, đã chiếu xuống mặt phẳng. [color] null nghĩa là phần nhựa đen của viên. */
-class ProjectedQuad(val points: FloatArray, val color: Face?, val depth: Float)
+/**
+ * Một tứ giác cần vẽ, đã chiếu xuống mặt phẳng. [color] null nghĩa là phần nhựa đen của viên;
+ * [dimmed] nghĩa là ô màu nằm ngoài nhóm đang học (xem [StickerMask]) và nên tô xám.
+ */
+class ProjectedQuad(val points: FloatArray, val color: Face?, val depth: Float, val dimmed: Boolean = false)
 
 /**
  * Chiếu khối 3D xuống 2D, trả về các tứ giác **đã sắp từ xa tới gần** (thuật toán của hoạ sĩ) và đã bỏ mặt quay lưng.
@@ -36,7 +40,12 @@ object CubeProjection {
     private const val STICKER = 0.42f  // nửa cạnh ô màu, nhỏ hơn viên để lộ viền đen
     private const val LIFT = 0.505f    // ô màu nổi lên trên mặt nhựa một chút
 
-    fun project(state: CubeState, view: ViewAngles, turn: TurnAnimation? = null): List<ProjectedQuad> {
+    fun project(
+        state: CubeState,
+        view: ViewAngles,
+        turn: TurnAnimation? = null,
+        mask: StickerMask = StickerMask.ALL,
+    ): List<ProjectedQuad> {
         val yaw = Math.toRadians(view.yaw.toDouble())
         val pitch = Math.toRadians(view.pitch.toDouble())
         val view3 = Rot.y(yaw.toFloat()).then(Rot.x(pitch.toFloat()))
@@ -60,7 +69,9 @@ object CubeProjection {
                 val stickerFace = if (c.home[axisOf] == localNormal[axisOf]) Face.of(localNormal) else null
 
                 quads += quad(c.pos, c.rot, localNormal, HALF, HALF, toView, null)
-                if (stickerFace != null) quads += quad(c.pos, c.rot, localNormal, LIFT, STICKER, toView, stickerFace)
+                if (stickerFace != null) {
+                    quads += quad(c.pos, c.rot, localNormal, LIFT, STICKER, toView, stickerFace, !mask.shows(c.home, localNormal))
+                }
             }
         }
         quads.sortBy { it.depth }
@@ -69,7 +80,7 @@ object CubeProjection {
 
     private fun quad(
         pos: Vec3, rot: Mat3, normal: Vec3,
-        lift: Float, half: Float, toView: Rot, color: Face?,
+        lift: Float, half: Float, toView: Rot, color: Face?, dimmed: Boolean = false,
     ): ProjectedQuad {
         val (u, v) = tangents(normal)
         val pts = FloatArray(8)
@@ -85,7 +96,7 @@ object CubeProjection {
             depth += p[2]
         }
         // Ô màu nổi trên mặt nhựa nên được cộng chút độ sâu để luôn vẽ sau (đè lên) mặt nhựa của chính nó.
-        return ProjectedQuad(pts, color, depth / 4f + if (color != null) 0.001f else 0f)
+        return ProjectedQuad(pts, color, depth / 4f + if (color != null) 0.001f else 0f, dimmed)
     }
 
     private val NORMALS = Face.entries.map { it.normal }

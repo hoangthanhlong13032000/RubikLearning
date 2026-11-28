@@ -31,6 +31,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import htlong.xiii.rubiklearning.presentation.components.ComingSoon
 import htlong.xiii.rubiklearning.presentation.feature.free.FreeTurnScreen
+import htlong.xiii.rubiklearning.presentation.feature.learn.LearnScreen
+import htlong.xiii.rubiklearning.presentation.feature.library.AlgorithmDetailScreen
+import htlong.xiii.rubiklearning.presentation.feature.library.AlgorithmDetailViewModel
+import htlong.xiii.rubiklearning.presentation.feature.library.LibraryScreen
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 
 /** Sáu tab chính, theo đúng cấu trúc của bản web. */
 enum class Tab(val route: String, val label: String, val title: String, val icon: ImageVector) {
@@ -47,7 +53,8 @@ fun RubikApp() {
     val nav = rememberNavController()
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     val current by nav.currentBackStackEntryAsState()
-    val route = current?.destination?.route
+    // Màn con (vd. library/{id}) vẫn thuộc tab cha để thanh điều hướng tô đúng tab.
+    val route = current?.destination?.route?.substringBefore('/')
 
     if (wide) {
         Row(Modifier.fillMaxSize()) {
@@ -90,11 +97,15 @@ private fun NavHostController.goTo(tab: Tab) = navigate(tab.route) {
 @Composable
 private fun Tabs(nav: NavHostController, modifier: Modifier) {
     NavHost(nav, startDestination = Tab.LEARN.route, modifier = modifier) {
-        composable(Tab.LEARN.route) {
-            ComingSoon(Tab.LEARN, "Lộ trình Người mới (7 bước) và CFOP, mỗi bài có tình huống mẫu phát trên khối 3D.", "Giai đoạn 3")
-        }
+        composable(Tab.LEARN.route) { LearnScreen() }
         composable(Tab.LIBRARY.route) {
-            ComingSoon(Tab.LIBRARY, "Thư viện F2L, OLL, PLL, COLL, WV: lọc theo nhóm, chọn cách xoay, đánh dấu đã thuộc.", "Giai đoạn 3")
+            LibraryScreen(onOpen = { id -> nav.navigate("${Tab.LIBRARY.route}/$id") })
+        }
+        composable(
+            "${Tab.LIBRARY.route}/{${AlgorithmDetailViewModel.ARG_ID}}",
+            arguments = listOf(navArgument(AlgorithmDetailViewModel.ARG_ID) { type = NavType.StringType }),
+        ) {
+            AlgorithmDetailScreen(onBack = { nav.popBackStack() })
         }
         composable(Tab.PRACTICE.route) {
             ComingSoon(Tab.PRACTICE, "Thẻ ghi nhớ kiểu Leitner: công thức chưa nhớ được hỏi lại thường xuyên hơn.", "Giai đoạn 4")

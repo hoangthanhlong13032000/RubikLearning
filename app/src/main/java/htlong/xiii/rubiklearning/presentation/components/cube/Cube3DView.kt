@@ -18,9 +18,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import htlong.xiii.rubiklearning.domain.cube.CubeState
+import htlong.xiii.rubiklearning.domain.cube.StickerMask
 import htlong.xiii.rubiklearning.presentation.theme.StickerColors
 
 private val PLASTIC = Color(0xFF141414)
+private val DIMMED = Color(0xFF6B6B6B)
 
 /**
  * Khối rubik 3D vẽ bằng Canvas. Kéo để đổi góc nhìn.
@@ -32,10 +34,11 @@ fun Cube3DView(
     state: CubeState,
     modifier: Modifier = Modifier,
     turn: TurnAnimation? = null,
+    mask: StickerMask = StickerMask.ALL,
     description: String = "Khối rubik 3D. Kéo để xoay góc nhìn.",
 ) {
     var view by rememberSaveable(stateSaver = ViewAnglesSaver) { mutableStateOf(ViewAngles()) }
-    val quads = remember(state, view, turn) { CubeProjection.project(state, view, turn) }
+    val quads = remember(state, view, turn, mask) { CubeProjection.project(state, view, turn, mask) }
     val path = remember { Path() }
 
     Canvas(
@@ -58,7 +61,11 @@ fun Cube3DView(
             path.moveTo(cx + p[0] * unit, cy + p[1] * unit)
             for (i in 1 until 4) path.lineTo(cx + p[i * 2] * unit, cy + p[i * 2 + 1] * unit)
             path.close()
-            val color = q.color?.let(StickerColors::of) ?: PLASTIC
+            val color = when {
+                q.color == null -> PLASTIC
+                q.dimmed -> DIMMED
+                else -> StickerColors.of(q.color)
+            }
             drawPath(path, color)
             if (q.color == null) drawPath(path, PLASTIC, style = Stroke(width = unit * 0.02f))
         }

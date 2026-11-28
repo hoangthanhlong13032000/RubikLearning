@@ -38,10 +38,23 @@ Quy ước cho mỗi màn:
 Giống CSS 3D để đối chiếu dễ với bản web tham khảo: x sang phải, **y hướng xuống**, z hướng về người nhìn.
 `Move.turns` tính theo chiều trục, không theo chiều kim đồng hồ của ký hiệu (vd. `U` có `turns = -1`).
 
+## Nội dung (thư viện công thức, bài học)
+
+Nội dung là dữ liệu, không phải code: `data/src/main/assets/algorithms.json` và `lessons.json`, đọc qua
+`ContentJson` (DTO riêng, rồi chuyển sang model domain). Mỗi trường hợp có `prefix` (vd. `z2` để mặt vàng lên trên)
+và `mask` (nhóm ô được tô màu, xem `StickerMask`); tình huống được dựng bằng cách chạy ngược công thức.
+
+`ContentVerificationTest` chạy thử **mọi** công thức trên khối mô phỏng trước khi build:
+- OLL: giữ nguyên 2 tầng dưới, định hướng xong tầng trên; đủ 57 hình khác nhau; nhóm khớp số cạnh đã ngửa.
+- PLL: giữ 2 tầng dưới, giải xong khối (cho phép lệch U); đủ 21 trường hợp khác nhau.
+- Khoá nhận dạng (`LastLayer`) được kiểm tra cả hai chiều: cùng trường hợp nhìn từ hướng khác phải ra cùng khoá.
+
+Sửa hay thêm công thức chỉ cần sửa JSON rồi chạy `./gradlew :data:testDebugUnitTest`.
+
 ## Test
 
 ```bash
-./gradlew :domain:test :app:testDebugUnitTest
+./gradlew :domain:test :data:testDebugUnitTest :app:testDebugUnitTest
 ```
 
 Mọi quy tắc nghiệp vụ nằm ở `:domain` nên test chạy trên JVM, không cần emulator.
