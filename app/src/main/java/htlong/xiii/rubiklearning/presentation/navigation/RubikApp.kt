@@ -32,6 +32,8 @@ import androidx.navigation.compose.rememberNavController
 import htlong.xiii.rubiklearning.presentation.components.ComingSoon
 import htlong.xiii.rubiklearning.presentation.feature.free.FreeTurnScreen
 import htlong.xiii.rubiklearning.presentation.feature.learn.LearnScreen
+import htlong.xiii.rubiklearning.presentation.feature.practice.PracticeScreen
+import htlong.xiii.rubiklearning.presentation.feature.timer.TimerScreen
 import htlong.xiii.rubiklearning.presentation.feature.library.AlgorithmDetailScreen
 import htlong.xiii.rubiklearning.presentation.feature.library.AlgorithmDetailViewModel
 import htlong.xiii.rubiklearning.presentation.feature.library.LibraryScreen
@@ -107,15 +109,11 @@ private fun Tabs(nav: NavHostController, modifier: Modifier) {
         ) {
             AlgorithmDetailScreen(onBack = { nav.popBackStack() })
         }
-        composable(Tab.PRACTICE.route) {
-            ComingSoon(Tab.PRACTICE, "Thẻ ghi nhớ kiểu Leitner: công thức chưa nhớ được hỏi lại thường xuyên hơn.", "Giai đoạn 4")
-        }
+        composable(Tab.PRACTICE.route) { PracticeScreen() }
         composable(Tab.SOLVE.route) {
             ComingSoon(Tab.SOLVE, "Tô màu hoặc quét bằng camera, rồi giải theo CFOP bằng các công thức trong thư viện.", "Giai đoạn 5–7")
         }
-        composable(Tab.TIMER.route) {
-            ComingSoon(Tab.TIMER, "Bấm giờ có chuỗi xáo trộn, lịch sử và ao5 / ao12.", "Giai đoạn 4")
-        }
+        composable(Tab.TIMER.route) { TimerScreen() }
         composable(Tab.FREE.route) { FreeTurnScreen() }
     }
 }

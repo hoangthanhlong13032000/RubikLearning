@@ -11,6 +11,8 @@ import htlong.xiii.rubiklearning.presentation.feature.free.FreeTurnViewModel
 import htlong.xiii.rubiklearning.presentation.feature.learn.LearnViewModel
 import htlong.xiii.rubiklearning.presentation.feature.library.AlgorithmDetailViewModel
 import htlong.xiii.rubiklearning.presentation.feature.library.LibraryViewModel
+import htlong.xiii.rubiklearning.presentation.feature.practice.PracticeViewModel
+import htlong.xiii.rubiklearning.presentation.feature.timer.TimerViewModel
 
 private val CreationExtras.container: AppContainer
     get() = (this[APPLICATION_KEY] as RubikApplication).container
@@ -40,5 +42,16 @@ val AppViewModelFactory: ViewModelProvider.Factory = viewModelFactory {
     initializer {
         val c = container
         LearnViewModel(c.getTracks, c.prepareAlgorithm, c.observePlaybackSpeed, c.setPlaybackSpeed)
+    }
+    initializer {
+        val c = container
+        PracticeViewModel(c.observePracticeDeck, c.gradeCard, c.prepareAlgorithm, c.observePlaybackSpeed, c.setPlaybackSpeed)
+    }
+    initializer {
+        val c = container
+        TimerViewModel(
+            c.generateScramble, c.observeSolves, c.addSolve, c.setPenalty, c.deleteSolve, c.clearSolves,
+            clock = c.monotonicClock, wallClock = c.wallClock,
+        )
     }
 }

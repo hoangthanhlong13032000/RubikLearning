@@ -2,11 +2,21 @@ package htlong.xiii.rubiklearning.di
 
 import android.content.Context
 import htlong.xiii.rubiklearning.data.content.AssetContentRepository
+import htlong.xiii.rubiklearning.data.progress.DataStorePracticeRepository
 import htlong.xiii.rubiklearning.data.progress.DataStoreProgressRepository
+import htlong.xiii.rubiklearning.data.timer.DataStoreSolveRepository
+import htlong.xiii.rubiklearning.domain.timer.Clock
 import htlong.xiii.rubiklearning.data.settings.DataStoreSettingsRepository
 import htlong.xiii.rubiklearning.domain.library.ProgressRepository
 import htlong.xiii.rubiklearning.domain.settings.SettingsRepository
+import htlong.xiii.rubiklearning.domain.usecase.AddSolveUseCase
 import htlong.xiii.rubiklearning.domain.usecase.ChooseAlgUseCase
+import htlong.xiii.rubiklearning.domain.usecase.ClearSolvesUseCase
+import htlong.xiii.rubiklearning.domain.usecase.DeleteSolveUseCase
+import htlong.xiii.rubiklearning.domain.usecase.GradeCardUseCase
+import htlong.xiii.rubiklearning.domain.usecase.ObservePracticeDeckUseCase
+import htlong.xiii.rubiklearning.domain.usecase.ObserveSolvesUseCase
+import htlong.xiii.rubiklearning.domain.usecase.SetPenaltyUseCase
 import htlong.xiii.rubiklearning.domain.usecase.GenerateScrambleUseCase
 import htlong.xiii.rubiklearning.domain.usecase.GetTracksUseCase
 import htlong.xiii.rubiklearning.domain.usecase.ObserveLibraryItemUseCase
@@ -28,6 +38,13 @@ class AppContainer(context: Context) {
     private val settingsRepository: SettingsRepository by lazy { DataStoreSettingsRepository(context) }
     private val contentRepository by lazy { AssetContentRepository(context) }
     private val progressRepository: ProgressRepository by lazy { DataStoreProgressRepository(context) }
+    private val practiceRepository by lazy { DataStorePracticeRepository(context) }
+    private val solveRepository by lazy { DataStoreSolveRepository(context) }
+
+    // ---- nguồn thời gian ----
+    /** Đơn điệu, không nhảy khi người dùng chỉnh giờ hệ thống: dùng để đo thời gian giải. */
+    val monotonicClock = Clock { android.os.SystemClock.elapsedRealtime() }
+    val wallClock = Clock { System.currentTimeMillis() }
 
     // ---- use case ----
     val generateScramble by lazy { GenerateScrambleUseCase() }
@@ -40,4 +57,13 @@ class AppContainer(context: Context) {
     val setLearned by lazy { SetLearnedUseCase(progressRepository) }
     val chooseAlg by lazy { ChooseAlgUseCase(progressRepository) }
     val getTracks by lazy { GetTracksUseCase(contentRepository) }
+
+    val observePracticeDeck by lazy { ObservePracticeDeckUseCase(observeLibrary, practiceRepository) }
+    val gradeCard by lazy { GradeCardUseCase(practiceRepository) }
+
+    val observeSolves by lazy { ObserveSolvesUseCase(solveRepository) }
+    val addSolve by lazy { AddSolveUseCase(solveRepository) }
+    val setPenalty by lazy { SetPenaltyUseCase(solveRepository) }
+    val deleteSolve by lazy { DeleteSolveUseCase(solveRepository) }
+    val clearSolves by lazy { ClearSolvesUseCase(solveRepository) }
 }

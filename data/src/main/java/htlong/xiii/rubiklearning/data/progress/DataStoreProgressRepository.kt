@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-private val Context.progressStore: DataStore<Preferences> by preferencesDataStore(name = "progress")
+internal val Context.progressStore: DataStore<Preferences> by preferencesDataStore(name = "progress")
 
 class DataStoreProgressRepository(context: Context) : ProgressRepository {
 

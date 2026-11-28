@@ -10,7 +10,7 @@ App theo Clean Architecture, tách thành 3 module Gradle. Phụ thuộc chỉ �
 | Module | Loại | Chứa gì | Không được phụ thuộc |
 |---|---|---|---|
 | `:domain` | Kotlin/JVM thuần | Mô hình khối (`domain/cube`), quy tắc phát công thức (`domain/player`), interface repository (`domain/settings`…), use case (`domain/usecase`) | Android, Compose, `:data`, `:app` |
-| `:data` | Android library | Hiện thực các interface repository: DataStore (cài đặt); sau này assets JSON (thư viện công thức), Room (lịch sử bấm giờ) | `:app` |
+| `:data` | Android library | Hiện thực các interface repository: assets JSON (thư viện, bài học), DataStore (cài đặt, tiến độ, hộp Leitner, lịch sử bấm giờ dạng JSON) | `:app` |
 | `:app` | Android app | `presentation/` (Compose + ViewModel), `di/` (ghép các tầng) | — |
 
 Vì `:domain` là module JVM thuần, Gradle chặn luôn việc lỡ tay import Android vào tầng nghiệp vụ.
