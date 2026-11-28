@@ -32,6 +32,28 @@ class CubeProjectionTest {
         assertEquals(committed.mapNotNull { it.color }.sorted(), animatedEnd.mapNotNull { it.color }.sorted())
     }
 
+    /** Tâm (trung bình toạ độ màn hình) các ô xanh lá (mặt trước) đang nhìn thấy. */
+    private fun frontCenter(view: ViewAngles): Pair<Float, Float> {
+        val pts = CubeProjection.project(CubeState.SOLVED, view).filter { it.color == Face.F }.flatMap { q ->
+            (0 until 4).map { q.points[it * 2] to q.points[it * 2 + 1] }
+        }
+        return pts.map { it.first }.average().toFloat() to pts.map { it.second }.average().toFloat()
+    }
+
+    @Test fun `kéo sang phải thì mặt khối đi sang phải, kéo sang trái thì sang trái`() {
+        val start = ViewAngles()
+        val (x0, _) = frontCenter(start)
+        assertTrue(frontCenter(start.dragBy(40f, 0f)).first > x0)
+        assertTrue(frontCenter(start.dragBy(-40f, 0f)).first < x0)
+    }
+
+    @Test fun `kéo xuống thì mặt khối đi xuống, kéo lên thì đi lên`() {
+        val start = ViewAngles()
+        val (_, y0) = frontCenter(start)
+        assertTrue(frontCenter(start.dragBy(0f, 40f)).second > y0) // trục y màn hình hướng xuống
+        assertTrue(frontCenter(start.dragBy(0f, -40f)).second < y0)
+    }
+
     @Test fun `các tứ giác được sắp từ xa tới gần`() {
         val depths = CubeProjection.project(CubeState.SOLVED.apply("R U F"), ViewAngles()).map { it.depth }
         assertTrue(depths.zipWithNext().all { (a, b) -> a <= b })

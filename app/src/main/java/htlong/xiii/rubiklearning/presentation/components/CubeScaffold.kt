@@ -40,7 +40,7 @@ fun CubeScaffold(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             header?.invoke()
-            cube(Modifier.widthIn(max = 380.dp).fillMaxWidth())
+            cube(Modifier.widthIn(max = 360.dp).fillMaxWidth())
             Column(Modifier.fillMaxWidth()) { content() }
         }
     }

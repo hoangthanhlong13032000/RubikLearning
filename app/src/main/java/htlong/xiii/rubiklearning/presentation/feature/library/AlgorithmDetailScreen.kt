@@ -85,7 +85,7 @@ fun AlgorithmDetailScreen(
                     }
 
                     if (item.algorithm.algs.size > 1) {
-                        Text("Cách xoay (app nhớ cách bạn chọn)", style = MaterialTheme.typography.titleSmall)
+                        Text("${item.algorithm.algs.size} cách xoay · chọn cách hợp tay, app sẽ nhớ và dùng nó ở mọi nơi", style = MaterialTheme.typography.titleSmall)
                         Column(Modifier.selectableGroup()) {
                             item.algorithm.algs.forEach { alg ->
                                 Row(

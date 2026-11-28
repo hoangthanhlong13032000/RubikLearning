@@ -21,6 +21,8 @@ data class LibraryCard(
     val name: String,
     val alg: String,
     val learned: Boolean,
+    /** Số cách xoay có trong thư viện cho trường hợp này. */
+    val algCount: Int,
     /** Khối của tình huống, để vẽ sơ đồ tầng trên. */
     val preview: CubeState,
     val mask: StickerMask,
@@ -78,6 +80,6 @@ class LibraryViewModel(
                 is PrepareAlgorithmUseCase.Result.Invalid -> CubeState.SOLVED
             }
         }
-        return LibraryCard(a.id, a.name, item.chosenAlg, item.learned, preview, a.mask)
+        return LibraryCard(a.id, a.name, item.chosenAlg, item.learned, a.algs.size, preview, a.mask)
     }
 }

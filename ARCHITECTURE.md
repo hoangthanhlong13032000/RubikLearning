@@ -51,6 +51,17 @@ và `mask` (nhóm ô được tô màu, xem `StickerMask`); tình huống đư�
 
 Sửa hay thêm công thức chỉ cần sửa JSON rồi chạy `./gradlew :data:testDebugUnitTest`.
 
+**Nguồn công thức.** Công thức chính của OLL / PLL / 2 bước do tác giả app soạn; F2L do `F2LCases` sinh.
+Phần lớn cách xoay thay thế (OLL, PLL, F2L khe trước-phải) lấy từ dữ liệu của repo mẫu Rubik-Learner
+(vốn tổng hợp từ SpeedCubeDB) và **mọi cách đều qua công cụ kiểm chứng bên dưới**. Đối chiếu với nguồn này cũng xác nhận
+số hiệu OLL 1–57 và tên PLL trong app khớp bảng chuẩn (không công thức nào của nguồn giải "nhầm số").
+Trước khi phát hành app, nên xem lại điều khoản sử dụng của nguồn.
+
+Thêm công thức thay thế cho OLL / PLL / F2L: ghi các dòng `id|công thức` vào một file rồi chạy
+`./gradlew :data:testDebugUnitTest --tests '*AlternativeAlgsTool*' -Dalts.in=in.txt -Dalts.out=out.txt`.
+Công cụ chạy thử từng công thức, tự nhận ra nó giải trường hợp nào (dùng `*F2L` / `*OLL` / `*PLL` khi chưa biết),
+và chỉ giữ cách giải đúng (loại cách phá 2 tầng dưới, kết thúc với khối bị lật, hoặc trùng cách đã có).
+
 ## Bộ giải (`domain/solver`)
 
 - `Facelets` đọc 54 ô màu, báo lỗi dễ hiểu: thiếu ô, sai số lượng màu, viên không tồn tại, góc xoay sai, cạnh lật, hai viên đổi chỗ.

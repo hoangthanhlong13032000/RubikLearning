@@ -12,10 +12,19 @@ import kotlin.math.sin
 
 /** Góc nhìn khối, tính bằng độ. Mặc định thấy được U, F và R. */
 data class ViewAngles(val yaw: Float = -35f, val pitch: Float = -28f) {
+    /**
+     * Kéo [dx], [dy] (dp, dương = sang phải / xuống dưới) thì mặt khối đi theo ngón tay.
+     * Với góc nhìn Ry(yaw) rồi Rx(pitch) và trục y hướng xuống: điểm giữa mặt trước có x = sin(yaw) và y = -sin(pitch),
+     * nên kéo sang phải phải tăng yaw, kéo xuống phải giảm pitch.
+     */
     fun dragBy(dx: Float, dy: Float) = copy(
-        yaw = yaw - dx * 0.45f,
-        pitch = (pitch + dy * 0.45f).coerceIn(-85f, 85f),
+        yaw = yaw + dx * DEGREES_PER_DP,
+        pitch = (pitch - dy * DEGREES_PER_DP).coerceIn(-85f, 85f),
     )
+
+    private companion object {
+        const val DEGREES_PER_DP = 0.45f
+    }
 }
 
 /** Một lượt đang quay dở: [progress] từ 0 tới 1. */

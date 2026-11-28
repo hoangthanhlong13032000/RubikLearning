@@ -82,7 +82,16 @@ private fun AlgorithmCard(card: LibraryCard, onClick: () -> Unit, onLearned: (Bo
     ElevatedCard(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             LastLayerDiagram(card.preview, card.mask, Modifier.fillMaxWidth().padding(horizontal = 12.dp))
-            Text(card.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(card.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                if (card.algCount > 1) {
+                    Text(
+                        "${card.algCount} cách",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
             Text(
                 card.alg,
                 fontFamily = FontFamily.Monospace,

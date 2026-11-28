@@ -29,3 +29,8 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)
 }
+
+// Cho phép truyền -Dalts.in / -Dalts.out vào công cụ kiểm chứng công thức thay thế (AlternativeAlgsTool).
+tasks.withType<Test>().configureEach {
+    listOf("alts.in", "alts.out").forEach { key -> System.getProperty(key)?.let { systemProperty(key, it) } }
+}

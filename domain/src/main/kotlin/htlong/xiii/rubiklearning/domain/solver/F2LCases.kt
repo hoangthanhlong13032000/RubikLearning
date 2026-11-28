@@ -64,11 +64,15 @@ object F2LCases {
 
         val urf = MeetInTheMiddle(MoveTable(movesOf(MoveBase.U, MoveBase.R, MoveBase.F)), depthEach = 6)
         val ur = MeetInTheMiddle(MoveTable(movesOf(MoveBase.U, MoveBase.R)), depthEach = 8)
+        // Chỉ U và F: chính là kiểu "y' rồi làm R U" mà người giải hay dùng cho cặp nằm phía trước.
+        val uf = MeetInTheMiddle(MoveTable(movesOf(MoveBase.U, MoveBase.F)), depthEach = 8)
 
         return cases.map { (c, e) ->
             val start = goal.copyOf().also { it[it.size - 2] = c; it[it.size - 1] = e }
             val main = checkNotNull(urf.solve(start, goal)) { "không tìm được công thức cho trường hợp ($c, $e)" }
-            val alt = ur.solve(start, goal)?.takeIf { it.size <= main.size + 4 && it != main }
+            val alts = listOfNotNull(ur.solve(start, goal), uf.solve(start, goal))
+                .filter { it.size <= main.size + 4 && it != main }
+                .distinct()
             val cornerUp = PieceCode.pos(c).y == -1
             val edgeUp = PieceCode.pos(e).y == -1
             val whiteUp = cornerUp && PieceCode.rot(c) * WHITE_NORMAL == Vec3(0, -1, 0)
@@ -79,7 +83,7 @@ object F2LCases {
                 cornerUp -> Group.EDGE_SLOT
                 else -> Group.BOTH_SLOT
             }
-            Case(group, listOfNotNull(Alg.toString(main), alt?.let(Alg::toString)))
+            Case(group, (listOf(main) + alts).map(Alg::toString))
         }.sortedWith(compareBy({ it.group.ordinal }, { Alg.parse(it.algs.first()).size }, { it.algs.first() }))
     }
 

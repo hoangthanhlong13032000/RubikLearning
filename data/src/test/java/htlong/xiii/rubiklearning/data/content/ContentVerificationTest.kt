@@ -172,24 +172,14 @@ class ContentVerificationTest {
     }
 
     // ---- F2L ----
-
-    /** Các viên của 2 tầng dưới đang lệch khỏi chỗ (so với các tâm), ghi theo vị trí gốc. */
-    private fun displacedF2L(s: CubeState): Set<Vec3> {
-        val frame = s.frame()
-        // Viên thuộc 2 tầng dưới = viên mà chỗ đúng của nó (frame * home) nằm ở y >= 0.
-        return s.cubies.filter { (frame * it.home).y >= 0 && it.kind.name != "CENTER" }
-            .filter { it.pos != frame * it.home || it.rot != frame }
-            .map { it.home }.toSet()
-    }
+    // Các phép so dùng ContentChecks: tính tương đối với các tâm, nên công thức có xoay cả khối (y, d...) vẫn được nhận đúng.
 
     @Test fun `F2L - chỉ cặp khe trước-phải bị lệch, công thức đưa cặp vào khe mà không phá gì`() {
-        val base = CubeState.SOLVED.apply("z2")
-        val frame = base.frame()
-        val fr = setOf(frame.transpose() * Vec3(1, 1, 1), frame.transpose() * Vec3(1, 0, 1))
         forEachAlg(inSet(AlgSet.F2L)) { a, alg ->
             val case = caseOf(a, alg)
-            val off = displacedF2L(case)
-            assertTrue("lệch $off, chỉ được lệch cặp khe trước-phải", off.isNotEmpty() && fr.containsAll(off))
+            assertTrue("khối bị lật", ContentChecks.yellowOnTop(case))
+            val off = ContentChecks.displacedF2L(case)
+            assertTrue("lệch $off, chỉ được lệch cặp khe trước-phải", off.isNotEmpty() && ContentChecks.frontRightPair(case).containsAll(off))
             assertTrue("chưa ghép xong", LastLayer.isF2LSolved(case.apply(alg)))
         }
     }
@@ -197,14 +187,8 @@ class ContentVerificationTest {
     @Test fun `F2L - đủ 41 trường hợp khác nhau, mọi cách xoay của một trường hợp là cùng một tình huống`() {
         val f2l = inSet(AlgSet.F2L)
         assertEquals(41, f2l.size)
-        val frame = CubeState.SOLVED.apply("z2").frame()
-        val fr = listOf(frame.transpose() * Vec3(1, 1, 1), frame.transpose() * Vec3(1, 0, 1))
-        fun key(s: CubeState) = (0 until 4).minOf { k ->
-            val t = s.apply(List(k) { "U" }.joinToString(" "))
-            fr.joinToString("|") { h -> t.cubies.first { it.home == h }.let { "${it.pos}${it.rot}" } }
-        }
         val keys = f2l.associate { a ->
-            val k = a.algs.map { key(caseOf(a, it)) }.toSet()
+            val k = a.algs.map { ContentChecks.f2lKey(ContentChecks.normalized(caseOf(a, it))) }.toSet()
             assertEquals("${a.id}: các cách xoay cho ra tình huống khác nhau", 1, k.size)
             a.id to k.single()
         }
