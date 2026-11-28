@@ -52,6 +52,7 @@ val AppViewModelFactory: ViewModelProvider.Factory = viewModelFactory {
         val c = container
         TimerViewModel(
             c.generateScramble, c.observeSolves, c.addSolve, c.setPenalty, c.deleteSolve, c.clearSolves,
+            c.observeInspection, c.setInspection,
             clock = c.monotonicClock, wallClock = c.wallClock,
         )
     }

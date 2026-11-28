@@ -3,6 +3,7 @@ package htlong.xiii.rubiklearning.data.content
 import htlong.xiii.rubiklearning.domain.cube.CubeState
 import htlong.xiii.rubiklearning.domain.cube.Cubie
 import htlong.xiii.rubiklearning.domain.cube.LastLayer
+import htlong.xiii.rubiklearning.domain.library.AlgSet
 import htlong.xiii.rubiklearning.domain.cube.Vec3
 
 /**
@@ -60,12 +61,72 @@ internal object ContentChecks {
     }
 
     /** Điều kiện "đã xong bước này" theo loại công thức. */
-    fun doneCheck(set: htlong.xiii.rubiklearning.domain.library.AlgSet?, groupId: String): ((CubeState) -> Boolean)? = when {
-        set == htlong.xiii.rubiklearning.domain.library.AlgSet.OLL || groupId == "2oll-corner" ->
-            { st -> LastLayer.isOriented(st) && LastLayer.isF2LSolved(st) }
-        set == htlong.xiii.rubiklearning.domain.library.AlgSet.PLL || groupId.startsWith("2pll") ->
-            { st -> LastLayer.isSolvedUpToAuf(st) }
-        set == htlong.xiii.rubiklearning.domain.library.AlgSet.F2L -> { st -> LastLayer.isF2LSolved(st) }
+    fun doneCheck(set: AlgSet?, groupId: String): ((CubeState) -> Boolean)? = when {
+        set == AlgSet.OLL || groupId == "2oll-corner" -> { st -> LastLayer.isOriented(st) && LastLayer.isF2LSolved(st) }
+        set == AlgSet.PLL || groupId.startsWith("2pll") -> { st -> LastLayer.isSolvedUpToAuf(st) }
+        set == AlgSet.F2L -> { st -> LastLayer.isF2LSolved(st) }
+        set == AlgSet.COLL -> ::collDone
+        set == AlgSet.WV -> ::wvDone
         else -> null
+    }
+
+    // ---- COLL: từ tình huống đã có chữ thập vàng, định hướng và hoán vị xong 4 góc (cạnh có thể còn lệch) ----
+
+    private val UP = Vec3(0, -1, 0)
+    private val CORNERS = LastLayer.RING.filterIndexed { i, _ -> i % 2 == 0 }
+
+    /** Các hướng ra ngoài của một vị trí góc tầng trên: lên trên và hai mặt bên. */
+    private fun dirsOf(p: Vec3) = listOf(UP, Vec3(p.x, 0, 0), Vec3(0, 0, p.z))
+
+    /** Màu tâm ở hướng [dir]. */
+    private fun centerAt(s: CubeState, dir: Vec3) = s.stickerAt(dir, dir)
+
+    /** 4 góc tầng trên đều đúng chỗ và đúng hướng so với các tâm. */
+    private fun cornersSolved(s: CubeState) = CORNERS.all { p -> dirsOf(p).all { d -> s.stickerAt(p, d) == centerAt(s, d) } }
+
+    fun collDone(s: CubeState): Boolean =
+        LastLayer.isF2LSolved(s) && LastLayer.isOriented(s) && (0 until 4).any { k -> cornersSolved(s.apply(List(k) { "U" }.joinToString(" "))) }
+
+    /** Tình huống COLL hợp lệ: 2 tầng dưới xong, đủ chữ thập vàng, góc chưa xong. */
+    fun isCollCase(s: CubeState): Boolean {
+        if (!LastLayer.isF2LSolved(s) || collDone(s)) return false
+        val top = centerAt(s, UP)
+        return LastLayer.RING.filterIndexed { i, _ -> i % 2 == 1 }.all { s.stickerAt(it, UP) == top }
+    }
+
+    /** Khoá nhận dạng COLL: màu các ô góc (ghi theo hướng có tâm cùng màu), bỏ qua lệch U trước và sau. */
+    fun collKey(start: CubeState, caseMoves: List<htlong.xiii.rubiklearning.domain.cube.Move>): String = (0 until 4).flatMap { a ->
+        val c = start.apply(List(a) { "U" }.joinToString(" ")).apply(caseMoves)
+        (0 until 4).map { b -> c.apply(List(b) { "U" }.joinToString(" ")) }
+    }.minOf { s ->
+        val dirs = listOf(UP, Vec3(0, 1, 0), Vec3(1, 0, 0), Vec3(-1, 0, 0), Vec3(0, 0, 1), Vec3(0, 0, -1))
+        val faceOfColor = dirs.associateBy { centerAt(s, it) }
+        CORNERS.joinToString("|") { p -> dirsOf(p).joinToString("") { d -> dirs.indexOf(faceOfColor[s.stickerAt(p, d)]).toString() } }
+    }
+
+    // ---- WV: đưa cặp cuối vào khe trước-phải và định hướng luôn tầng trên ----
+
+    fun wvDone(s: CubeState): Boolean = LastLayer.isF2LSolved(s) && LastLayer.isOriented(s)
+
+    /** Tình huống WV hợp lệ: chỉ cặp khe trước-phải chưa vào khe, các cạnh vàng đã ngửa. */
+    fun isWvCase(s: CubeState): Boolean {
+        val off = displacedF2L(s)
+        if (off.isEmpty() || !frontRightPair(s).containsAll(off)) return false
+        val top = centerAt(s, UP)
+        return LastLayer.RING.filterIndexed { i, _ -> i % 2 == 1 }.filter { p -> s.cubies.first { it.pos == p }.home !in frontRightPair(s) }
+            .all { s.stickerAt(it, UP) == top }
+    }
+
+    /** Khoá nhận dạng WV: chỗ của cặp + hướng ô vàng trên tầng trên, bỏ qua lệch U trước khi làm công thức. */
+    fun wvKey(case: CubeState): String = (0 until 4).minOf { k ->
+        val t = normalized(case.apply(List(k) { "U" }.joinToString(" ")))
+        val inv = t.frame().transpose()
+        val pair = frontRightPair(t).sortedBy { it.toString() }
+            .joinToString("|") { h -> t.cubies.first { it.home == h }.let { "${inv * it.pos}${inv * it.rot}" } }
+        val top = centerAt(t, UP)
+        pair + "#" + LastLayer.RING.joinToString("") { p ->
+            (listOf(UP) + listOf(Vec3(1, 0, 0), Vec3(-1, 0, 0), Vec3(0, 0, 1), Vec3(0, 0, -1)))
+                .indexOfFirst { d -> t.stickerAt(p, d) == top }.toString()
+        }
     }
 }

@@ -3,6 +3,11 @@ package htlong.xiii.rubiklearning.presentation.feature.solve
 import htlong.xiii.rubiklearning.data.content.ContentJson
 import htlong.xiii.rubiklearning.domain.cube.Face
 import htlong.xiii.rubiklearning.domain.library.AlgorithmRepository
+import htlong.xiii.rubiklearning.domain.library.ProgressRepository
+import htlong.xiii.rubiklearning.domain.usecase.ObserveLibraryUseCase
+import htlong.xiii.rubiklearning.domain.cube.Alg
+import htlong.xiii.rubiklearning.domain.cube.CubeState
+import htlong.xiii.rubiklearning.domain.cube.Facelets
 import htlong.xiii.rubiklearning.domain.settings.PlaybackSpeed
 import htlong.xiii.rubiklearning.domain.settings.SettingsRepository
 import htlong.xiii.rubiklearning.domain.usecase.GenerateScrambleUseCase
@@ -38,6 +43,15 @@ class SolveViewModelTest {
         override suspend fun algorithms() = lib.algorithms
     }
 
+    private class Progress : ProgressRepository {
+        override val learned = MutableStateFlow(emptySet<String>())
+        override val chosenAlgs = MutableStateFlow(emptyMap<String, String>())
+        override suspend fun setLearned(algorithmId: String, learned: Boolean) = Unit
+        override suspend fun chooseAlg(algorithmId: String, alg: String) { chosenAlgs.value = chosenAlgs.value + (algorithmId to alg) }
+    }
+
+    private val progress = Progress()
+
     private object Settings : SettingsRepository {
         override val playbackSpeed = MutableStateFlow(PlaybackSpeed.NORMAL)
         override suspend fun setPlaybackSpeed(speed: PlaybackSpeed) = Unit
@@ -48,7 +62,7 @@ class SolveViewModelTest {
     @Before fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         vm = SolveViewModel(
-            SolveCubeUseCase(RealLibrary), GenerateScrambleUseCase(Random(8)),
+            SolveCubeUseCase(ObserveLibraryUseCase(RealLibrary, progress)), GenerateScrambleUseCase(Random(8)),
             ObservePlaybackSpeedUseCase(Settings), SetPlaybackSpeedUseCase(Settings),
         )
     }
@@ -96,5 +110,27 @@ class SolveViewModelTest {
         vm.edit()
         assertNull(vm.state.value.solution)
         assertEquals(54, vm.state.value.filled) // giữ nguyên màu đã tô
+    }
+
+    @Test fun `đổi cách xoay ở thư viện thì lời giải dùng đúng cách mới chọn`() = runBlocking {
+        val solve = SolveCubeUseCase(ObserveLibraryUseCase(RealLibrary, progress))
+        val lib = ContentJson.parseLibrary(File("../data/src/main/assets/algorithms.json").readText())
+        val rnd = Random(21)
+        // Tìm một khối mà lời giải có bước PLL.
+        var colors: Map<Face, List<Face?>>
+        var pllStep: htlong.xiii.rubiklearning.domain.solver.SolutionStep
+        while (true) {
+            colors = Facelets.of(CubeState.SOLVED.apply(Alg.randomScramble(25, rnd)))
+            val r = solve(colors) as SolveCubeUseCase.Result.Solved
+            pllStep = r.solution.steps.firstOrNull { it.title.startsWith("PLL") } ?: continue
+            break
+        }
+        val case = lib.algorithms.first { "PLL · ${it.name}" == pllStep.title && it.groupId.startsWith("pll-") }
+        val other = case.algs.first { Alg.normalize(it) !in Alg.toString(pllStep.moves) }
+        progress.chooseAlg(case.id, other)
+
+        val again = solve(colors) as SolveCubeUseCase.Result.Solved
+        val step = again.solution.steps.first { it.title == pllStep.title }
+        assertTrue("phải dùng cách mới chọn: $other, nhưng là ${Alg.toString(step.moves)}", Alg.toString(step.moves).endsWith(Alg.normalize(other)))
     }
 }

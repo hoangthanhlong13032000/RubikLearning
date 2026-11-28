@@ -2,9 +2,17 @@ package htlong.xiii.rubiklearning.presentation.feature.timer
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.material3.Switch
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import htlong.xiii.rubiklearning.domain.timer.CompetitionTimer
+import htlong.xiii.rubiklearning.domain.timer.CompetitionTimer.Phase
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,26 +67,52 @@ import htlong.xiii.rubiklearning.domain.timer.formatTime
 fun TimerScreen(viewModel: TimerViewModel = viewModel(factory = AppViewModelFactory)) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var confirmClear by rememberSaveable { mutableStateOf(false) }
-    val running = state.phase == TimerPhase.RUNNING
+    val phase = state.phase
+    val running = phase == Phase.RUNNING
+    val busy = state.busy
 
-    // Giữ màn hình sáng khi đang bấm giờ.
+    // Giữ màn hình sáng khi đang quan sát, giữ tay hoặc đang giải.
     val view = LocalView.current
-    DisposableEffect(running) {
-        view.keepScreenOn = running
+    DisposableEffect(busy) {
+        view.keepScreenOn = busy
         onDispose { view.keepScreenOn = false }
     }
 
-    // Đồng hồ chạy: cập nhật mỗi khung hình từ ViewModel (nguồn thời gian thật nằm ở đó).
+    // Mỗi khung hình khi đang bận: cập nhật số trên đồng hồ và cho đồng hồ biết thời gian trôi (để chuyển sang "sẵn sàng").
     var elapsed by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(running) {
-        while (running) {
-            withFrameMillis { elapsed = viewModel.elapsedMs() }
+    var inspection by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(busy) {
+        while (busy) {
+            withFrameMillis {
+                viewModel.onFrame()
+                elapsed = viewModel.elapsedMs()
+                inspection = viewModel.inspectionElapsedMs()
+            }
         }
     }
-    val display = when (state.phase) {
-        TimerPhase.RUNNING -> formatTime(elapsed)
-        TimerPhase.STOPPED -> state.last?.let { formatTime(it.resultMs) } ?: formatTime(state.lastElapsedMs)
-        TimerPhase.IDLE -> "0.00"
+    val display = when {
+        running -> formatTime(elapsed)
+        state.inspecting -> inspectionLabel(inspection ?: 0)
+        phase == Phase.HOLDING || phase == Phase.READY -> "0.00"
+        phase == Phase.STOPPED -> state.last?.let { formatTime(it.resultMs) }
+            ?: state.lastResult?.let { formatTime(if (it.penalty == Penalty.DNF) null else it.timeMs) } ?: "0.00"
+        else -> "0.00"
+    }
+    val boxColor = when (phase) {
+        Phase.READY -> Color(0xFF2E7D32)
+        Phase.HOLDING -> MaterialTheme.colorScheme.errorContainer
+        Phase.RUNNING -> MaterialTheme.colorScheme.primaryContainer
+        Phase.INSPECTING -> MaterialTheme.colorScheme.tertiaryContainer
+        else -> MaterialTheme.colorScheme.surfaceVariant
+    }
+    val textColor = if (phase == Phase.READY) Color.White else MaterialTheme.colorScheme.onSurface
+    val hint = when (phase) {
+        Phase.IDLE, Phase.STOPPED -> if (state.inspectionEnabled) "Chạm để bắt đầu 15 giây quan sát."
+            else "Giữ tay trên đồng hồ tới khi chuyển xanh, rồi thả ra để bắt đầu."
+        Phase.INSPECTING -> "Đang quan sát. Giữ tay tới khi chuyển xanh rồi thả ra để bắt đầu giải. Quá 15 giây bị +2, quá 17 giây là DNF."
+        Phase.HOLDING -> "Giữ thêm chút nữa…"
+        Phase.READY -> "Thả tay để bắt đầu!"
+        Phase.RUNNING -> "Chạm để dừng."
     }
 
     LazyColumn(
@@ -100,31 +134,37 @@ fun TimerScreen(viewModel: TimerViewModel = viewModel(factory = AppViewModelFact
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(200.dp)
-                    .background(
-                        if (running) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                        RoundedCornerShape(24.dp),
-                    )
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        role = Role.Button,
-                        onClick = viewModel::toggle,
-                    )
-                    .semantics { contentDescription = if (running) "Dừng đồng hồ" else "Bắt đầu bấm giờ" },
+                    .height(220.dp)
+                    .background(boxColor, RoundedCornerShape(24.dp))
+                    // Giữ – thả như đồng hồ thi đấu: chạm xuống và nhấc lên là hai sự kiện riêng.
+                    .pointerInput(Unit) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false)
+                            viewModel.pressDown()
+                            waitForUpOrCancellation()
+                            viewModel.pressUp()
+                        }
+                    }
+                    .semantics {
+                        role = Role.Button
+                        contentDescription = if (running) "Dừng đồng hồ" else "Bắt đầu bấm giờ"
+                        onClick { viewModel.toggleAccessible(); true }
+                    },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(display, fontSize = 64.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
+                Text(display, fontSize = 64.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace, color = textColor)
             }
         }
         item {
-            Text(
-                if (running) "Chạm để dừng" else "Chạm vào đồng hồ để bắt đầu, chạm lần nữa để dừng.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
-        if (!running) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text("15 giây quan sát (luật WCA)", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Switch(checked = state.inspectionEnabled, onCheckedChange = viewModel::setInspectionEnabled, enabled = !busy)
+            }
+        }
+        if (!busy) {
             state.last?.let { last ->
                 item { PenaltyRow(last, onPenalty = { viewModel.setPenalty(last.id, it) }, onDelete = { viewModel.delete(last.id) }) }
             }
@@ -220,5 +260,15 @@ private fun SolveRow(number: Int, solve: Solve, onPenalty: (Penalty) -> Unit, on
             DropdownMenuItem(text = { Text("DNF") }, onClick = { onPenalty(Penalty.DNF); menu = false })
             DropdownMenuItem(text = { Text("Xoá") }, onClick = { onDelete(); menu = false })
         }
+    }
+}
+
+/** Nhãn đếm ngược quan sát: 15 → 1, rồi +2 (15–17 giây), rồi DNF. */
+private fun inspectionLabel(elapsedMs: Long): String {
+    val left = CompetitionTimer.INSPECTION_MS - elapsedMs
+    return when {
+        left > 0 -> ((left + 999) / 1000).toString()
+        left > -2_000 -> "+2"
+        else -> "DNF"
     }
 }

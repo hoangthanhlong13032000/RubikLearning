@@ -32,5 +32,5 @@ dependencies {
 
 // Cho phép truyền -Dalts.in / -Dalts.out vào công cụ kiểm chứng công thức thay thế (AlternativeAlgsTool).
 tasks.withType<Test>().configureEach {
-    listOf("alts.in", "alts.out", "setups.in", "setups.out").forEach { key -> System.getProperty(key)?.let { systemProperty(key, it) } }
+    listOf("alts.in", "alts.out", "setups.in", "setups.out", "import.sdb", "import.out").forEach { key -> System.getProperty(key)?.let { systemProperty(key, it) } }
 }

@@ -8,6 +8,7 @@ import htlong.xiii.rubiklearning.domain.timer.Solve
 import htlong.xiii.rubiklearning.domain.timer.SolveRepository
 import htlong.xiii.rubiklearning.domain.timer.SolveStats
 import htlong.xiii.rubiklearning.domain.timer.SolveStatsCalculator
+import htlong.xiii.rubiklearning.domain.timer.TimerPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -53,4 +54,12 @@ class DeleteSolveUseCase(private val repo: SolveRepository) {
 
 class ClearSolvesUseCase(private val repo: SolveRepository) {
     suspend operator fun invoke() = repo.clear()
+}
+
+class ObserveInspectionUseCase(private val prefs: TimerPreferences) {
+    operator fun invoke(): Flow<Boolean> = prefs.inspectionEnabled
+}
+
+class SetInspectionUseCase(private val prefs: TimerPreferences) {
+    suspend operator fun invoke(enabled: Boolean) = prefs.setInspectionEnabled(enabled)
 }

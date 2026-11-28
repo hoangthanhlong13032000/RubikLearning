@@ -62,12 +62,15 @@ Thêm công thức thay thế cho OLL / PLL / F2L: ghi các dòng `id|công th�
 Công cụ chạy thử từng công thức, tự nhận ra nó giải trường hợp nào (dùng `*F2L` / `*OLL` / `*PLL` khi chưa biết),
 và chỉ giữ cách giải đúng (loại cách phá 2 tầng dưới, kết thúc với khối bị lật, hoặc trùng cách đã có).
 
+**COLL và WV** được nhập từ dữ liệu repo mẫu bằng `CollWvImportTool` (luật kiểm chứng trong `ContentChecks`:
+COLL phải định hướng và hoán vị xong 4 góc; WV phải đưa cặp cuối vào khe và định hướng xong tầng trên).
+
 ## Bộ giải (`domain/solver`)
 
 - `Facelets` đọc 54 ô màu, báo lỗi dễ hiểu: thiếu ô, sai số lượng màu, viên không tồn tại, góc xoay sai, cạnh lật, hai viên đổi chỗ.
 - `CfopSolver` giải như người: lật trắng xuống, chữ thập, 4 cặp F2L, OLL, PLL. Chữ thập và từng cặp F2L tìm bằng
-  `MeetInTheMiddle` (tìm kiếm hai chiều trên vài viên cần theo dõi, tra bảng `MoveTable`); OLL / PLL lấy từ thư viện
-  nên mỗi đoạn có tên. Trên JVM: trung bình ~55 lượt, ~60 ms mỗi khối.
+  `MeetInTheMiddle` (tìm kiếm hai chiều trên vài viên cần theo dõi, tra bảng `MoveTable`); OLL / PLL lấy từ thư viện,
+  ưu tiên cách xoay người học đã chọn, nên mỗi đoạn có tên và đúng công thức họ đang luyện. Trên JVM: trung bình ~55 lượt, ~60 ms mỗi khối.
 - 41 trường hợp F2L trong thư viện được **sinh** bằng chính bộ tìm kiếm (`F2LCases`, ngắn nhất trong R U F, kèm cách
   chỉ dùng R U nếu có). Sinh lại: `./gradlew :domain:test --tests '*F2LCasesTest*' -Df2l.out=/tmp/f2l.txt`.
 

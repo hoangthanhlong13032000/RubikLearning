@@ -15,7 +15,9 @@ import htlong.xiii.rubiklearning.domain.usecase.ClearSolvesUseCase
 import htlong.xiii.rubiklearning.domain.usecase.DeleteSolveUseCase
 import htlong.xiii.rubiklearning.domain.usecase.GradeCardUseCase
 import htlong.xiii.rubiklearning.domain.usecase.ObservePracticeDeckUseCase
+import htlong.xiii.rubiklearning.domain.usecase.ObserveInspectionUseCase
 import htlong.xiii.rubiklearning.domain.usecase.ObserveSolvesUseCase
+import htlong.xiii.rubiklearning.domain.usecase.SetInspectionUseCase
 import htlong.xiii.rubiklearning.domain.usecase.SetPenaltyUseCase
 import htlong.xiii.rubiklearning.domain.usecase.GenerateScrambleUseCase
 import htlong.xiii.rubiklearning.domain.usecase.GetTracksUseCase
@@ -36,7 +38,8 @@ import htlong.xiii.rubiklearning.domain.usecase.SolveCubeUseCase
 class AppContainer(context: Context) {
 
     // ---- data ----
-    private val settingsRepository: SettingsRepository by lazy { DataStoreSettingsRepository(context) }
+    private val settingsStore by lazy { DataStoreSettingsRepository(context) }
+    private val settingsRepository: SettingsRepository get() = settingsStore
     private val contentRepository by lazy { AssetContentRepository(context) }
     private val progressRepository: ProgressRepository by lazy { DataStoreProgressRepository(context) }
     private val practiceRepository by lazy { DataStorePracticeRepository(context) }
@@ -67,6 +70,8 @@ class AppContainer(context: Context) {
     val setPenalty by lazy { SetPenaltyUseCase(solveRepository) }
     val deleteSolve by lazy { DeleteSolveUseCase(solveRepository) }
     val clearSolves by lazy { ClearSolvesUseCase(solveRepository) }
+    val observeInspection by lazy { ObserveInspectionUseCase(settingsStore) }
+    val setInspection by lazy { SetInspectionUseCase(settingsStore) }
 
-    val solveCube by lazy { SolveCubeUseCase(contentRepository) }
+    val solveCube by lazy { SolveCubeUseCase(observeLibrary) }
 }

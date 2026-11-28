@@ -195,6 +195,40 @@ class ContentVerificationTest {
         assertEquals(41, keys.values.toSet().size)
     }
 
+    // ---- COLL / WV ----
+
+    @Test fun `COLL - đủ 40 trường hợp khác nhau, mỗi công thức hoán vị và định hướng xong 4 góc`() {
+        val coll = inSet(AlgSet.COLL)
+        assertEquals(40, coll.size)
+        forEachAlg(coll) { a, alg ->
+            val case = caseOf(a, alg)
+            assertTrue("không phải tình huống COLL", ContentChecks.isCollCase(ContentChecks.normalized(case)))
+            assertTrue("chưa xong góc", ContentChecks.collDone(case.apply(alg)))
+        }
+        val keys = coll.associate { a ->
+            val k = a.algs.map { ContentChecks.collKey(CubeState.SOLVED.apply(a.prefix), Alg.invert(Alg.parse(it))) }.toSet()
+            assertEquals("${a.id}: các cách xoay cho ra trường hợp khác nhau", 1, k.size)
+            a.id to k.single()
+        }
+        assertEquals(40, keys.values.toSet().size)
+    }
+
+    @Test fun `WV - đủ 27 trường hợp khác nhau, mỗi công thức đưa cặp vào khe và lật xong góc vàng`() {
+        val wv = inSet(AlgSet.WV)
+        assertEquals(27, wv.size)
+        forEachAlg(wv) { a, alg ->
+            val case = caseOf(a, alg)
+            assertTrue("không phải tình huống WV", ContentChecks.isWvCase(ContentChecks.normalized(case)))
+            assertTrue("chưa xong", ContentChecks.wvDone(case.apply(alg)))
+        }
+        val keys = wv.associate { a ->
+            val k = a.algs.map { ContentChecks.wvKey(caseOf(a, it)) }.toSet()
+            assertEquals("${a.id}: các cách xoay cho ra trường hợp khác nhau", 1, k.size)
+            a.id to k.single()
+        }
+        assertEquals(27, keys.values.toSet().size)
+    }
+
     // ---- Setup ----
 
     @Test fun `setup ngắn - làm setup, chỉnh U rồi làm công thức chính thì xong bước đó`() {

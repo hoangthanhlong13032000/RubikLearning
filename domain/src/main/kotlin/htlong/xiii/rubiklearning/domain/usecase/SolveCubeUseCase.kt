@@ -4,20 +4,20 @@ import htlong.xiii.rubiklearning.domain.cube.CubeState
 import htlong.xiii.rubiklearning.domain.cube.Face
 import htlong.xiii.rubiklearning.domain.cube.Facelets
 import htlong.xiii.rubiklearning.domain.library.AlgSet
-import htlong.xiii.rubiklearning.domain.library.AlgorithmRepository
 import htlong.xiii.rubiklearning.domain.solver.CfopSolver
 import htlong.xiii.rubiklearning.domain.solver.NamedAlg
 import htlong.xiii.rubiklearning.domain.solver.Solution
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Kiểm tra màu người dùng tô rồi giải bằng CFOP. OLL / PLL lấy từ thư viện nên lời giải dùng đúng
- * những công thức người học thấy trong tab Công thức. Chạy trên luồng tính toán, không chặn giao diện.
+ * Kiểm tra màu người dùng tô rồi giải bằng CFOP. OLL / PLL lấy từ thư viện, ưu tiên **đúng cách xoay người học
+ * đã chọn** ở tab Công thức, nên lời giải dùng công thức họ đang luyện. Chạy trên luồng tính toán, không chặn giao diện.
  */
-class SolveCubeUseCase(private val algorithms: AlgorithmRepository) {
+class SolveCubeUseCase(private val observeLibrary: ObserveLibraryUseCase) {
 
     sealed interface Result {
         data class Solved(val start: CubeState, val solution: Solution) : Result
@@ -26,6 +26,7 @@ class SolveCubeUseCase(private val algorithms: AlgorithmRepository) {
 
     private val lock = Mutex()
     private var solver: CfopSolver? = null
+    private var solverKey: List<String>? = null
 
     suspend operator fun invoke(colors: Map<Face, List<Face?>>): Result = withContext(Dispatchers.Default) {
         when (val parsed = Facelets.parse(colors)) {
@@ -42,12 +43,18 @@ class SolveCubeUseCase(private val algorithms: AlgorithmRepository) {
         }
     }
 
+    /** Dựng lại bộ giải khi người học đổi cách xoay; không thì dùng lại bản đã dựng. */
     private suspend fun solver(): CfopSolver = lock.withLock {
-        solver ?: run {
-            val sets = algorithms.groups().associate { it.id to it.set }
-            val all = algorithms.algorithms()
-            fun named(set: AlgSet) = all.filter { sets[it.groupId] == set }.map { NamedAlg(it.name, it.algs.first()) }
-            CfopSolver(oll = named(AlgSet.OLL), pll = named(AlgSet.PLL)).also { solver = it }
+        val items = observeLibrary().first()
+        fun named(set: AlgSet): List<NamedAlg> {
+            val inSet = items.filter { it.group.set == set }
+            // Cách đã chọn của mọi trường hợp đứng trước; các cách khác chỉ để dự phòng.
+            return inSet.map { NamedAlg(it.algorithm.name, it.chosenAlg) } +
+                inSet.flatMap { item -> (item.algorithm.algs - item.chosenAlg).map { NamedAlg(item.algorithm.name, it) } }
         }
+        val oll = named(AlgSet.OLL)
+        val pll = named(AlgSet.PLL)
+        val key = (oll + pll).map { it.alg }
+        solver?.takeIf { key == solverKey } ?: CfopSolver(oll, pll).also { solver = it; solverKey = key }
     }
 }

@@ -148,10 +148,10 @@ class CfopSolver(private val oll: List<NamedAlg>, private val pll: List<NamedAlg
     // ---- Tầng cuối ----
 
     private fun <T> findLastLayer(s: CubeState, algs: List<Pair<T, List<Move>>>, done: (CubeState) -> Boolean): Pair<List<Move>, Pair<T, List<Move>>>? {
-        for (auf in AUFS) {
-            val before = s.apply(auf)
-            for (a in algs) if (done(before.apply(a.second))) return auf to a
-        }
+        // Duyệt theo công thức trước, lượt chỉnh U sau: công thức đứng trước (cách người học đã chọn) luôn được ưu tiên,
+        // kể cả khi nó cần chỉnh U còn một cách dự phòng thì không.
+        val befores = AUFS.map { it to s.apply(it) }
+        for (a in algs) for ((auf, before) in befores) if (done(before.apply(a.second))) return auf to a
         return null
     }
 

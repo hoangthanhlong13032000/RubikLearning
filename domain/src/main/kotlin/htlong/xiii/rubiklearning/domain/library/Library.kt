@@ -11,6 +11,8 @@ enum class AlgSet(val title: String) {
     F2L("F2L"),
     OLL("OLL"),
     PLL("PLL"),
+    COLL("COLL"),
+    WV("WV"),
 }
 
 /** Một nhóm trường hợp trong một bộ (vd. "OLL · Hình chữ T"). */
