@@ -65,12 +65,29 @@ fun LibraryScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
+            if (state.pinned.isNotEmpty()) {
+                item(key = "h-pinned", span = { GridItemSpan(maxLineSpan) }) {
+                    Text("Đang ghim (${state.pinned.size})", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                }
+                // Key riêng: cùng một thẻ vẫn còn ở nhóm gốc, mà key trong lưới không được trùng.
+                items(state.pinned, key = { "pin-" + it.id }) { card ->
+                    AlgorithmCard(
+                        card, onClick = { onOpen(card.id) },
+                        onLearned = { viewModel.toggleLearned(card.id, it) },
+                        onPinned = { viewModel.togglePinned(card.id, it) },
+                    )
+                }
+            }
             for (section in state.sections) {
                 item(key = "h-" + section.title, span = { GridItemSpan(maxLineSpan) }) {
                     Text(section.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
                 }
                 items(section.cards, key = { it.id }) { card ->
-                    AlgorithmCard(card, onClick = { onOpen(card.id) }, onLearned = { viewModel.toggleLearned(card.id, it) })
+                    AlgorithmCard(
+                        card, onClick = { onOpen(card.id) },
+                        onLearned = { viewModel.toggleLearned(card.id, it) },
+                        onPinned = { viewModel.togglePinned(card.id, it) },
+                    )
                 }
             }
         }
@@ -78,7 +95,7 @@ fun LibraryScreen(
 }
 
 @Composable
-private fun AlgorithmCard(card: LibraryCard, onClick: () -> Unit, onLearned: (Boolean) -> Unit) {
+private fun AlgorithmCard(card: LibraryCard, onClick: () -> Unit, onLearned: (Boolean) -> Unit, onPinned: (Boolean) -> Unit) {
     ElevatedCard(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             LastLayerDiagram(card.preview, card.mask, Modifier.fillMaxWidth().padding(horizontal = 12.dp))
@@ -101,7 +118,8 @@ private fun AlgorithmCard(card: LibraryCard, onClick: () -> Unit, onLearned: (Bo
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(checked = card.learned, onCheckedChange = onLearned, modifier = Modifier.size(32.dp))
-                Text("Đã thuộc", style = MaterialTheme.typography.labelMedium)
+                Text("Đã thuộc", style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+                PinButton(card.pinned, onPinned, Modifier.size(32.dp))
             }
         }
     }

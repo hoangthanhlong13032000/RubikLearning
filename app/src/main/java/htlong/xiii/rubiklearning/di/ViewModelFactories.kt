@@ -26,7 +26,7 @@ val AppViewModelFactory: ViewModelProvider.Factory = viewModelFactory {
     }
     initializer {
         val c = container
-        LibraryViewModel(c.observeLibrary, c.prepareAlgorithm, c.setLearned)
+        LibraryViewModel(c.observeLibrary, c.prepareAlgorithm, c.setLearned, c.setPinned)
     }
     initializer {
         val c = container
@@ -36,6 +36,7 @@ val AppViewModelFactory: ViewModelProvider.Factory = viewModelFactory {
             prepareAlgorithm = c.prepareAlgorithm,
             chooseAlg = c.chooseAlg,
             setLearned = c.setLearned,
+            setPinned = c.setPinned,
             observeSpeed = c.observePlaybackSpeed,
             setSpeed = c.setPlaybackSpeed,
         )

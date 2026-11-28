@@ -57,6 +57,9 @@ interface ProgressRepository {
     /** id trường hợp → công thức đã chọn (nếu khác mặc định). */
     val chosenAlgs: Flow<Map<String, String>>
     suspend fun setLearned(algorithmId: String, learned: Boolean)
+    /** Trường hợp được ghim lên đầu thư viện để học tiếp. */
+    val pinned: Flow<Set<String>>
+    suspend fun setPinned(algorithmId: String, pinned: Boolean)
     suspend fun chooseAlg(algorithmId: String, alg: String)
 }
 
@@ -66,6 +69,7 @@ data class LibraryItem(
     val group: AlgGroup,
     val chosenAlg: String,
     val learned: Boolean,
+    val pinned: Boolean = false,
 ) {
     /** Setup khớp tuyệt đối với cách đang chọn: làm setup này rồi làm [chosenAlg] là khối về đã giải. */
     val chosenSetup: String get() = setupFor(chosenAlg)

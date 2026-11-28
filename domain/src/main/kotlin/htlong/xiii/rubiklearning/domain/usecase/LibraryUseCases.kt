@@ -26,7 +26,7 @@ class ObserveLibraryUseCase(
             val algs = algorithms.algorithms().sortedBy { order[it.groupId] ?: Int.MAX_VALUE } // sortedBy ổn định
             emit(algs.map { it to byId.getValue(it.groupId) })
         }
-        return combine(static, progress.learned, progress.chosenAlgs) { items, learned, chosen ->
+        return combine(static, progress.learned, progress.chosenAlgs, progress.pinned) { items, learned, chosen, pinned ->
             items.map { (alg, group) ->
                 LibraryItem(
                     algorithm = alg,
@@ -34,6 +34,7 @@ class ObserveLibraryUseCase(
                     // Chỉ dùng lựa chọn đã lưu nếu nó còn nằm trong dữ liệu hiện tại.
                     chosenAlg = chosen[alg.id]?.takeIf { it in alg.algs } ?: alg.algs.first(),
                     learned = alg.id in learned,
+                    pinned = alg.id in pinned,
                 )
             }
         }
@@ -46,6 +47,10 @@ class ObserveLibraryItemUseCase(private val observeLibrary: ObserveLibraryUseCas
 
 class SetLearnedUseCase(private val progress: ProgressRepository) {
     suspend operator fun invoke(algorithmId: String, learned: Boolean) = progress.setLearned(algorithmId, learned)
+}
+
+class SetPinnedUseCase(private val progress: ProgressRepository) {
+    suspend operator fun invoke(algorithmId: String, pinned: Boolean) = progress.setPinned(algorithmId, pinned)
 }
 
 class ChooseAlgUseCase(private val progress: ProgressRepository) {

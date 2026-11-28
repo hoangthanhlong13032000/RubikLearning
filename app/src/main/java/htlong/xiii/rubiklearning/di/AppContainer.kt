@@ -26,6 +26,7 @@ import htlong.xiii.rubiklearning.domain.usecase.ObserveLibraryUseCase
 import htlong.xiii.rubiklearning.domain.usecase.ObservePlaybackSpeedUseCase
 import htlong.xiii.rubiklearning.domain.usecase.PrepareAlgorithmUseCase
 import htlong.xiii.rubiklearning.domain.usecase.SetLearnedUseCase
+import htlong.xiii.rubiklearning.domain.usecase.SetPinnedUseCase
 import htlong.xiii.rubiklearning.domain.usecase.SetPlaybackSpeedUseCase
 import htlong.xiii.rubiklearning.domain.usecase.SolveCubeUseCase
 
@@ -59,6 +60,7 @@ class AppContainer(context: Context) {
     val observeLibrary by lazy { ObserveLibraryUseCase(contentRepository, progressRepository) }
     val observeLibraryItem by lazy { ObserveLibraryItemUseCase(observeLibrary) }
     val setLearned by lazy { SetLearnedUseCase(progressRepository) }
+    val setPinned by lazy { SetPinnedUseCase(progressRepository) }
     val chooseAlg by lazy { ChooseAlgUseCase(progressRepository) }
     val getTracks by lazy { GetTracksUseCase(contentRepository) }
 

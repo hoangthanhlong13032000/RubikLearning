@@ -52,6 +52,9 @@ fun AlgorithmDetailScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại") }
                 },
+                actions = {
+                    state.item?.let { PinButton(it.pinned, viewModel::togglePinned) }
+                },
                 // Scaffold ngoài (RubikApp) đã chừa chỗ cho thanh trạng thái; không chừa lần nữa.
                 windowInsets = androidx.compose.foundation.layout.WindowInsets(0),
             )

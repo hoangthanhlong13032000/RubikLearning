@@ -33,6 +33,15 @@ class DataStoreProgressRepository(context: Context) : ProgressRepository {
         }
     }
 
+    override val pinned: Flow<Set<String>> = store.data.map { it[KEY_PINNED] ?: emptySet() }
+
+    override suspend fun setPinned(algorithmId: String, pinned: Boolean) {
+        store.edit { prefs ->
+            val cur = prefs[KEY_PINNED] ?: emptySet()
+            prefs[KEY_PINNED] = if (pinned) cur + algorithmId else cur - algorithmId
+        }
+    }
+
     override suspend fun chooseAlg(algorithmId: String, alg: String) {
         store.edit { prefs ->
             val cur = prefs[KEY_CHOSEN]?.let { runCatching { json.decodeFromString<Map<String, String>>(it) }.getOrNull() } ?: emptyMap()
@@ -42,6 +51,7 @@ class DataStoreProgressRepository(context: Context) : ProgressRepository {
 
     private companion object {
         val KEY_LEARNED = stringSetPreferencesKey("learned")
+        val KEY_PINNED = stringSetPreferencesKey("pinned")
         val KEY_CHOSEN = stringPreferencesKey("chosen_algs")
     }
 }

@@ -13,6 +13,7 @@ import htlong.xiii.rubiklearning.domain.usecase.ObserveLibraryItemUseCase
 import htlong.xiii.rubiklearning.domain.usecase.ObservePlaybackSpeedUseCase
 import htlong.xiii.rubiklearning.domain.usecase.PrepareAlgorithmUseCase
 import htlong.xiii.rubiklearning.domain.usecase.SetLearnedUseCase
+import htlong.xiii.rubiklearning.domain.usecase.SetPinnedUseCase
 import htlong.xiii.rubiklearning.domain.usecase.SetPlaybackSpeedUseCase
 import htlong.xiii.rubiklearning.presentation.components.player.PlayerController
 import htlong.xiii.rubiklearning.presentation.components.player.PlayerState
@@ -39,6 +40,7 @@ class AlgorithmDetailViewModel(
     private val prepareAlgorithm: PrepareAlgorithmUseCase,
     private val chooseAlg: ChooseAlgUseCase,
     private val setLearned: SetLearnedUseCase,
+    private val setPinned: SetPinnedUseCase,
     observeSpeed: ObservePlaybackSpeedUseCase,
     private val setSpeed: SetPlaybackSpeedUseCase,
 ) : ViewModel() {
@@ -89,6 +91,10 @@ class AlgorithmDetailViewModel(
         val i = item.value ?: return
         showingSetup.value = null
         load(i)
+    }
+
+    fun togglePinned(pinned: Boolean) {
+        viewModelScope.launch { setPinned(id, pinned) }
     }
 
     fun toggleLearned(learned: Boolean) {

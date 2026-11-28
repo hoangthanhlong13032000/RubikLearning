@@ -31,6 +31,10 @@ class LibraryUseCasesTest {
 
     private class FakeProgress : ProgressRepository {
         override val learned = MutableStateFlow(emptySet<String>())
+        override val pinned = MutableStateFlow(emptySet<String>())
+        override suspend fun setPinned(algorithmId: String, pinned: Boolean) {
+            this.pinned.value = if (pinned) this.pinned.value + algorithmId else this.pinned.value - algorithmId
+        }
         override val chosenAlgs = MutableStateFlow(emptyMap<String, String>())
         override suspend fun setLearned(algorithmId: String, learned: Boolean) {
             this.learned.value = if (learned) this.learned.value + algorithmId else this.learned.value - algorithmId
@@ -63,6 +67,15 @@ class LibraryUseCasesTest {
         assertTrue(observe().first().first { it.algorithm.id == "oll-1" }.learned)
         SetLearnedUseCase(progress)("oll-1", false)
         assertFalse(observe().first().first { it.algorithm.id == "oll-1" }.learned)
+    }
+
+    @Test fun `ghim và bỏ ghim, không đổi thứ tự thư viện`() = runTest {
+        SetPinnedUseCase(progress)("oll-1", true)
+        val list = observe().first()
+        assertEquals(listOf("oll-1"), list.filter { it.pinned }.map { it.algorithm.id })
+        assertEquals(listOf("pll-a", "pll-b", "oll-1"), list.map { it.algorithm.id })
+        SetPinnedUseCase(progress)("oll-1", false)
+        assertTrue(observe().first().none { it.pinned })
     }
 
     @Test fun `tìm một trường hợp theo id`() = runTest {

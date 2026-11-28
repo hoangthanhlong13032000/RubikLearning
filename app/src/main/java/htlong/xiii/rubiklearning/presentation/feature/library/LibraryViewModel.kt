@@ -9,6 +9,7 @@ import htlong.xiii.rubiklearning.domain.library.LibraryItem
 import htlong.xiii.rubiklearning.domain.usecase.ObserveLibraryUseCase
 import htlong.xiii.rubiklearning.domain.usecase.PrepareAlgorithmUseCase
 import htlong.xiii.rubiklearning.domain.usecase.SetLearnedUseCase
+import htlong.xiii.rubiklearning.domain.usecase.SetPinnedUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +22,7 @@ data class LibraryCard(
     val name: String,
     val alg: String,
     val learned: Boolean,
+    val pinned: Boolean,
     /** Số cách xoay có trong thư viện cho trường hợp này. */
     val algCount: Int,
     /** Khối của tình huống, để vẽ sơ đồ tầng trên. */
@@ -35,6 +37,8 @@ data class LibraryUiState(
     val sets: List<AlgSet> = emptyList(),
     val selected: AlgSet = AlgSet.TRIGGER,
     val sections: List<LibrarySection> = emptyList(),
+    /** Các trường hợp đã ghim, của mọi bộ, để vào app là thấy ngay dù đang chọn bộ nào. */
+    val pinned: List<LibraryCard> = emptyList(),
     val learnedCount: Int = 0,
     val totalCount: Int = 0,
 )
@@ -43,6 +47,7 @@ class LibraryViewModel(
     observeLibrary: ObserveLibraryUseCase,
     private val prepareAlgorithm: PrepareAlgorithmUseCase,
     private val setLearned: SetLearnedUseCase,
+    private val setPinned: SetPinnedUseCase,
 ) : ViewModel() {
 
     private val selected = MutableStateFlow<AlgSet?>(null)
@@ -59,6 +64,7 @@ class LibraryViewModel(
             sets = sets,
             selected = current,
             sections = inSet.groupBy { it.group }.map { (g, list) -> LibrarySection(g.name, list.map(::toCard)) },
+            pinned = items.filter { it.pinned }.map(::toCard),
             learnedCount = inSet.count { it.learned },
             totalCount = inSet.size,
         )
@@ -72,6 +78,10 @@ class LibraryViewModel(
         viewModelScope.launch { setLearned(id, learned) }
     }
 
+    fun togglePinned(id: String, pinned: Boolean) {
+        viewModelScope.launch { setPinned(id, pinned) }
+    }
+
     private fun toCard(item: LibraryItem): LibraryCard {
         val a = item.algorithm
         val preview = previewCache.getOrPut(a.id + "|" + item.chosenAlg) {
@@ -80,6 +90,6 @@ class LibraryViewModel(
                 is PrepareAlgorithmUseCase.Result.Invalid -> CubeState.SOLVED
             }
         }
-        return LibraryCard(a.id, a.name, item.chosenAlg, item.learned, a.algs.size, preview, a.mask)
+        return LibraryCard(a.id, a.name, item.chosenAlg, item.learned, item.pinned, a.algs.size, preview, a.mask)
     }
 }

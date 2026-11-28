@@ -45,6 +45,8 @@ class PracticeViewModelTest {
 
     private object NoProgress : ProgressRepository {
         override val learned = MutableStateFlow(emptySet<String>())
+        override val pinned = MutableStateFlow(emptySet<String>())
+        override suspend fun setPinned(algorithmId: String, pinned: Boolean) = Unit
         override val chosenAlgs = MutableStateFlow(emptyMap<String, String>())
         override suspend fun setLearned(algorithmId: String, learned: Boolean) = Unit
         override suspend fun chooseAlg(algorithmId: String, alg: String) = Unit
