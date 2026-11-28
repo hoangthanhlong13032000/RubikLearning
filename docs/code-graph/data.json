@@ -1,0 +1,424 @@
+{
+ "nodes": [
+  {
+   "id": "androidmanifest_xml",
+   "label": "AndroidManifest.xml",
+   "file": "AndroidManifest.xml",
+   "layer": 1,
+   "in": 0,
+   "out": 1
+  },
+  {
+   "id": "java_htlong_xiii_rubiklearning_mainactivity_kt",
+   "label": "MainActivity.kt",
+   "file": "java/htlong/xiii/rubiklearning/MainActivity.kt",
+   "layer": 1,
+   "in": 1,
+   "out": 4
+  },
+  {
+   "id": "java_htlong_xiii_rubiklearning_ui_reflow_reflowfragment_kt",
+   "label": "ReflowFragment.kt",
+   "file": "java/htlong/xiii/rubiklearning/ui/reflow/ReflowFragment.kt",
+   "layer": 3,
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "java_htlong_xiii_rubiklearning_ui_reflow_reflowviewmodel_kt",
+   "label": "ReflowViewModel.kt",
+   "file": "java/htlong/xiii/rubiklearning/ui/reflow/ReflowViewModel.kt",
+   "layer": 3,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "java_htlong_xiii_rubiklearning_ui_settings_settingsfragment_kt",
+   "label": "SettingsFragment.kt",
+   "file": "java/htlong/xiii/rubiklearning/ui/settings/SettingsFragment.kt",
+   "layer": 5,
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "java_htlong_xiii_rubiklearning_ui_settings_settingsviewmodel_kt",
+   "label": "SettingsViewModel.kt",
+   "file": "java/htlong/xiii/rubiklearning/ui/settings/SettingsViewModel.kt",
+   "layer": 5,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "java_htlong_xiii_rubiklearning_ui_slideshow_slideshowfragment_kt",
+   "label": "SlideshowFragment.kt",
+   "file": "java/htlong/xiii/rubiklearning/ui/slideshow/SlideshowFragment.kt",
+   "layer": 4,
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "java_htlong_xiii_rubiklearning_ui_slideshow_slideshowviewmodel_kt",
+   "label": "SlideshowViewModel.kt",
+   "file": "java/htlong/xiii/rubiklearning/ui/slideshow/SlideshowViewModel.kt",
+   "layer": 4,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "java_htlong_xiii_rubiklearning_ui_transform_transformfragment_kt",
+   "label": "TransformFragment.kt",
+   "file": "java/htlong/xiii/rubiklearning/ui/transform/TransformFragment.kt",
+   "layer": 2,
+   "in": 1,
+   "out": 5
+  },
+  {
+   "id": "java_htlong_xiii_rubiklearning_ui_transform_transformviewmodel_kt",
+   "label": "TransformViewModel.kt",
+   "file": "java/htlong/xiii/rubiklearning/ui/transform/TransformViewModel.kt",
+   "layer": 2,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "res_layout_w1240dp_activity_main_xml",
+   "label": "activity_main.xml",
+   "file": "res/layout-w1240dp/activity_main.xml",
+   "layer": 1,
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "res_layout_w1240dp_app_bar_main_xml",
+   "label": "app_bar_main.xml",
+   "file": "res/layout-w1240dp/app_bar_main.xml",
+   "layer": 1,
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "res_layout_w1240dp_content_main_xml",
+   "label": "content_main.xml",
+   "file": "res/layout-w1240dp/content_main.xml",
+   "layer": 1,
+   "in": 1,
+   "out": 3
+  },
+  {
+   "id": "res_layout_w600dp_activity_main_xml",
+   "label": "activity_main.xml",
+   "file": "res/layout-w600dp/activity_main.xml",
+   "layer": 1,
+   "in": 1,
+   "out": 3
+  },
+  {
+   "id": "res_layout_w600dp_app_bar_main_xml",
+   "label": "app_bar_main.xml",
+   "file": "res/layout-w600dp/app_bar_main.xml",
+   "layer": 1,
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "res_layout_w600dp_content_main_xml",
+   "label": "content_main.xml",
+   "file": "res/layout-w600dp/content_main.xml",
+   "layer": 1,
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "res_layout_w600dp_fragment_transform_xml",
+   "label": "fragment_transform.xml",
+   "file": "res/layout-w600dp/fragment_transform.xml",
+   "layer": 2,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "res_layout_w600dp_item_transform_xml",
+   "label": "item_transform.xml",
+   "file": "res/layout-w600dp/item_transform.xml",
+   "layer": 2,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "res_layout_activity_main_xml",
+   "label": "activity_main.xml",
+   "file": "res/layout/activity_main.xml",
+   "layer": 1,
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "res_layout_app_bar_main_xml",
+   "label": "app_bar_main.xml",
+   "file": "res/layout/app_bar_main.xml",
+   "layer": 1,
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "res_layout_content_main_xml",
+   "label": "content_main.xml",
+   "file": "res/layout/content_main.xml",
+   "layer": 1,
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "res_layout_fragment_reflow_xml",
+   "label": "fragment_reflow.xml",
+   "file": "res/layout/fragment_reflow.xml",
+   "layer": 3,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "res_layout_fragment_settings_xml",
+   "label": "fragment_settings.xml",
+   "file": "res/layout/fragment_settings.xml",
+   "layer": 5,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "res_layout_fragment_slideshow_xml",
+   "label": "fragment_slideshow.xml",
+   "file": "res/layout/fragment_slideshow.xml",
+   "layer": 4,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "res_layout_fragment_transform_xml",
+   "label": "fragment_transform.xml",
+   "file": "res/layout/fragment_transform.xml",
+   "layer": 2,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "res_layout_item_transform_xml",
+   "label": "item_transform.xml",
+   "file": "res/layout/item_transform.xml",
+   "layer": 2,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "res_layout_nav_header_main_xml",
+   "label": "nav_header_main.xml",
+   "file": "res/layout/nav_header_main.xml",
+   "layer": 1,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "res_menu_bottom_navigation_xml",
+   "label": "bottom_navigation.xml",
+   "file": "res/menu/bottom_navigation.xml",
+   "layer": 0,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "res_menu_navigation_drawer_xml",
+   "label": "navigation_drawer.xml",
+   "file": "res/menu/navigation_drawer.xml",
+   "layer": 0,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "res_menu_overflow_xml",
+   "label": "overflow.xml",
+   "file": "res/menu/overflow.xml",
+   "layer": 0,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "res_navigation_mobile_navigation_xml",
+   "label": "mobile_navigation.xml",
+   "file": "res/navigation/mobile_navigation.xml",
+   "layer": 0,
+   "in": 3,
+   "out": 4
+  }
+ ],
+ "edges": [
+  {
+   "s": "androidmanifest_xml",
+   "t": "java_htlong_xiii_rubiklearning_mainactivity_kt",
+   "r": "launches"
+  },
+  {
+   "s": "java_htlong_xiii_rubiklearning_mainactivity_kt",
+   "t": "res_layout_w1240dp_activity_main_xml",
+   "r": "binds_layout"
+  },
+  {
+   "s": "java_htlong_xiii_rubiklearning_mainactivity_kt",
+   "t": "res_layout_w600dp_activity_main_xml",
+   "r": "binds_layout"
+  },
+  {
+   "s": "java_htlong_xiii_rubiklearning_mainactivity_kt",
+   "t": "res_layout_activity_main_xml",
+   "r": "binds_layout"
+  },
+  {
+   "s": "java_htlong_xiii_rubiklearning_mainactivity_kt",
+   "t": "res_menu_overflow_xml",
+   "r": "inflates_menu"
+  },
+  {
+   "s": "java_htlong_xiii_rubiklearning_ui_reflow_reflowfragment_kt",
+   "t": "java_htlong_xiii_rubiklearning_ui_reflow_reflowviewmodel_kt",
+   "r": "gets_viewmodel"
+  },
+  {
+   "s": "java_htlong_xiii_rubiklearning_ui_reflow_reflowfragment_kt",
+   "t": "res_layout_fragment_reflow_xml",
+   "r": "binds_layout"
+  },
+  {
+   "s": "java_htlong_xiii_rubiklearning_ui_settings_settingsfragment_kt",
+   "t": "java_htlong_xiii_rubiklearning_ui_settings_settingsviewmodel_kt",
+   "r": "gets_viewmodel"
+  },
+  {
+   "s": "java_htlong_xiii_rubiklearning_ui_settings_settingsfragment_kt",
+   "t": "res_layout_fragment_settings_xml",
+   "r": "binds_layout"
+  },
+  {
+   "s": "java_htlong_xiii_rubiklearning_ui_slideshow_slideshowfragment_kt",
+   "t": "java_htlong_xiii_rubiklearning_ui_slideshow_slideshowviewmodel_kt",
+   "r": "gets_viewmodel"
+  },
+  {
+   "s": "java_htlong_xiii_rubiklearning_ui_slideshow_slideshowfragment_kt",
+   "t": "res_layout_fragment_slideshow_xml",
+   "r": "binds_layout"
+  },
+  {
+   "s": "java_htlong_xiii_rubiklearning_ui_transform_transformfragment_kt",
+   "t": "java_htlong_xiii_rubiklearning_ui_transform_transformviewmodel_kt",
+   "r": "gets_viewmodel"
+  },
+  {
+   "s": "java_htlong_xiii_rubiklearning_ui_transform_transformfragment_kt",
+   "t": "res_layout_w600dp_fragment_transform_xml",
+   "r": "binds_layout"
+  },
+  {
+   "s": "java_htlong_xiii_rubiklearning_ui_transform_transformfragment_kt",
+   "t": "res_layout_w600dp_item_transform_xml",
+   "r": "binds_layout"
+  },
+  {
+   "s": "java_htlong_xiii_rubiklearning_ui_transform_transformfragment_kt",
+   "t": "res_layout_fragment_transform_xml",
+   "r": "binds_layout"
+  },
+  {
+   "s": "java_htlong_xiii_rubiklearning_ui_transform_transformfragment_kt",
+   "t": "res_layout_item_transform_xml",
+   "r": "binds_layout"
+  },
+  {
+   "s": "res_layout_w1240dp_activity_main_xml",
+   "t": "res_layout_w1240dp_app_bar_main_xml",
+   "r": "includes"
+  },
+  {
+   "s": "res_layout_w1240dp_app_bar_main_xml",
+   "t": "res_layout_w1240dp_content_main_xml",
+   "r": "includes"
+  },
+  {
+   "s": "res_layout_w1240dp_content_main_xml",
+   "t": "res_layout_nav_header_main_xml",
+   "r": "includes"
+  },
+  {
+   "s": "res_layout_w1240dp_content_main_xml",
+   "t": "res_menu_navigation_drawer_xml",
+   "r": "uses_menu"
+  },
+  {
+   "s": "res_layout_w1240dp_content_main_xml",
+   "t": "res_navigation_mobile_navigation_xml",
+   "r": "hosts_nav_graph"
+  },
+  {
+   "s": "res_layout_w600dp_activity_main_xml",
+   "t": "res_layout_w600dp_app_bar_main_xml",
+   "r": "includes"
+  },
+  {
+   "s": "res_layout_w600dp_activity_main_xml",
+   "t": "res_layout_nav_header_main_xml",
+   "r": "includes"
+  },
+  {
+   "s": "res_layout_w600dp_activity_main_xml",
+   "t": "res_menu_navigation_drawer_xml",
+   "r": "uses_menu"
+  },
+  {
+   "s": "res_layout_w600dp_app_bar_main_xml",
+   "t": "res_layout_w600dp_content_main_xml",
+   "r": "includes"
+  },
+  {
+   "s": "res_layout_w600dp_content_main_xml",
+   "t": "res_navigation_mobile_navigation_xml",
+   "r": "hosts_nav_graph"
+  },
+  {
+   "s": "res_layout_activity_main_xml",
+   "t": "res_layout_app_bar_main_xml",
+   "r": "includes"
+  },
+  {
+   "s": "res_layout_app_bar_main_xml",
+   "t": "res_layout_content_main_xml",
+   "r": "includes"
+  },
+  {
+   "s": "res_layout_content_main_xml",
+   "t": "res_menu_bottom_navigation_xml",
+   "r": "uses_menu"
+  },
+  {
+   "s": "res_layout_content_main_xml",
+   "t": "res_navigation_mobile_navigation_xml",
+   "r": "hosts_nav_graph"
+  },
+  {
+   "s": "res_navigation_mobile_navigation_xml",
+   "t": "java_htlong_xiii_rubiklearning_ui_reflow_reflowfragment_kt",
+   "r": "nav_destination"
+  },
+  {
+   "s": "res_navigation_mobile_navigation_xml",
+   "t": "java_htlong_xiii_rubiklearning_ui_settings_settingsfragment_kt",
+   "r": "nav_destination"
+  },
+  {
+   "s": "res_navigation_mobile_navigation_xml",
+   "t": "java_htlong_xiii_rubiklearning_ui_slideshow_slideshowfragment_kt",
+   "r": "nav_destination"
+  },
+  {
+   "s": "res_navigation_mobile_navigation_xml",
+   "t": "java_htlong_xiii_rubiklearning_ui_transform_transformfragment_kt",
+   "r": "nav_destination"
+  }
+ ]
+}

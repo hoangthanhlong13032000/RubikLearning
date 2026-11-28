@@ -1,0 +1,147 @@
+{
+ "AndroidManifest.xml": {
+  "what": "Declares a single exported launcher activity (.MainActivity) with resizeableActivity=true and the NoActionBar theme; the app-level theme is Theme.RubikLearning.",
+  "why": "The only entry point into the app. NoActionBar matters because MainActivity installs its own Toolbar via setSupportActionBar — with an ActionBar theme that call would throw.",
+  "gotcha": "No INTERNET or other permissions and no other components yet: any Rubik feature needing network, camera (cube scanning) or a Service starts here."
+ },
+ "java/htlong/xiii/rubiklearning/MainActivity.kt": {
+  "what": "The shell. Inflates ActivityMainBinding, sets the Toolbar, wires the FAB to a placeholder Snackbar, finds the NavHostFragment and connects navigation: drawer (binding.navView) OR bottom bar (contentMain.bottomNavView), whichever exists in the current width configuration. Inflates the overflow menu only when no NavigationView is on screen, and routes its Settings item manually.",
+  "why": "One activity hosts every screen; the three layout width buckets (phone / w600dp / w1240dp) expose different views, so every view lookup is nullable (?.let) and the top-level destination set differs (bottom bar has no Settings, so Settings comes from overflow).",
+  "gotcha": "appBarConfiguration is lateinit and is only assigned inside the navView / bottomNavView branches. At w1240dp NEITHER exists on ActivityMainBinding (the permanent nav_view lives in content_main there), so it stays uninitialized and the permanent drawer is never wired to the NavController.",
+  "issue": "bug",
+  "issue_note": "PLAUSIBLE, not run on a device: on screens ≥1240dp the permanent NavigationView in layout-w1240dp/content_main.xml is not passed to setupWithNavController, so tapping its items does nothing; the FAB there (also in content_main) is unwired too, and any onSupportNavigateUp would hit an uninitialized lateinit. Fix: also handle binding.appBarMain.contentMain.navView / .fab."
+ },
+ "res/layout/activity_main.xml": {
+  "what": "Phone layout: FrameLayout > DrawerLayout > include app_bar_main. No NavigationView inside the drawer.",
+  "why": "FrameLayout wrapper keeps the same root view type for activity_container across all three configurations (comment in file). On phones navigation comes from the bottom bar, so the drawer is empty.",
+  "gotcha": "The DrawerLayout exists but holds no drawer content, so binding.drawerLayout is non-null while binding.navView is null on phones."
+ },
+ "res/layout-w600dp/activity_main.xml": {
+  "what": "Tablet layout: DrawerLayout with app_bar_main plus a modal NavigationView (nav_view) using nav_header_main and the navigation_drawer menu.",
+  "why": "The only configuration where binding.navView is non-null, so MainActivity's drawer branch (4 top-level destinations, including Settings) runs here."
+ },
+ "res/layout-w1240dp/activity_main.xml": {
+  "what": "Large-screen layout: FrameLayout > include app_bar_main only — no DrawerLayout, no nav_view at this level.",
+  "why": "At this width the navigation view becomes permanent and moves into content_main beside the nav host.",
+  "gotcha": "Because nav_view moved down into content_main, ActivityMainBinding.navView is null here — the root of MainActivity's w1240dp wiring gap."
+ },
+ "res/layout/app_bar_main.xml": {
+  "what": "CoordinatorLayout with AppBarLayout+Toolbar, the included content_main, and a FAB inside a nested CoordinatorLayout.",
+  "why": "Provides binding.appBarMain.toolbar (set as the support action bar) and binding.appBarMain.fab on phones."
+ },
+ "res/layout-w600dp/app_bar_main.xml": {
+  "what": "Same structure as the phone app bar (Toolbar, include content_main, FAB) without the nested CoordinatorLayout around the FAB.",
+  "why": "Tablet variant; still supplies the toolbar and fab ids MainActivity reads."
+ },
+ "res/layout-w1240dp/app_bar_main.xml": {
+  "what": "Toolbar + include content_main, no FAB.",
+  "why": "On large screens the FAB is placed in content_main instead, so binding.appBarMain.fab is null here and the Snackbar listener is never attached."
+ },
+ "res/layout/content_main.xml": {
+  "what": "Vertical LinearLayout: the NavHostFragment (nav_host_fragment_content_main, graph mobile_navigation) above a BottomNavigationView using bottom_navigation.",
+  "why": "Phone navigation: the only configuration with bottom_nav_view, which triggers MainActivity's 3-destination branch."
+ },
+ "res/layout-w600dp/content_main.xml": {
+  "what": "ConstraintLayout with only the NavHostFragment filling the area.",
+  "why": "On tablets navigation lives in the modal drawer from activity_main, so no bottom bar here."
+ },
+ "res/layout-w1240dp/content_main.xml": {
+  "what": "ConstraintLayout with a permanent NavigationView (nav_header_main + navigation_drawer menu) on the start side, a FAB, and the NavHostFragment to the right of the nav view.",
+  "why": "Large-screen pattern: always-visible navigation next to content.",
+  "gotcha": "Its nav_view and fab are reachable only as binding.appBarMain.contentMain.navView/fab, which MainActivity never touches (see MainActivity bug)."
+ },
+ "res/layout/nav_header_main.xml": {
+  "what": "Drawer header: launcher-icon ImageView plus two TextViews (title and subtitle strings).",
+  "why": "Shared by the w600dp modal drawer and the w1240dp permanent drawer; never shown on phones."
+ },
+ "res/navigation/mobile_navigation.xml": {
+  "what": "The navigation graph: four fragment destinations (nav_transform — the start destination, nav_reflow, nav_slideshow, nav_settings), no actions or arguments.",
+  "why": "Every screen is reached by menu-item id matching a destination id; NavigationUI does the routing, so menu ids and these ids must stay identical.",
+  "gotcha": "Renaming a destination id silently breaks the matching menu item (bottom_navigation, navigation_drawer, overflow) and the hardcoded sets in MainActivity — no compile error for the menus."
+ },
+ "res/menu/bottom_navigation.xml": {
+  "what": "Three single-choice items: nav_transform, nav_reflow, nav_slideshow.",
+  "why": "Phone bottom bar; Settings is deliberately absent and is reached through the overflow menu instead."
+ },
+ "res/menu/navigation_drawer.xml": {
+  "what": "Four single-choice items: transform, reflow, slideshow, settings.",
+  "why": "Used by both drawer variants (w600dp modal, w1240dp permanent), which is why MainActivity skips the overflow menu when a nav_view is present."
+ },
+ "res/menu/overflow.xml": {
+  "what": "One item, nav_settings, with the settings icon.",
+  "why": "Inflated by MainActivity only when no NavigationView exists (phones), and handled manually in onOptionsItemSelected via navController.navigate(R.id.nav_settings)."
+ },
+ "java/htlong/xiii/rubiklearning/ui/transform/TransformFragment.kt": {
+  "what": "Start screen. Gets TransformViewModel, binds a RecyclerView to a ListAdapter (TransformAdapter) and submits the ViewModel's string list. Each item pairs a text with avatar_1..avatar_16 by position. Nests TransformAdapter and TransformViewHolder.",
+  "why": "Demonstrates a size-responsive list: the same code shows a LinearLayoutManager list on phones and a 4-column grid at w600dp purely via the layout XML.",
+  "gotcha": "onBindViewHolder indexes drawables[position] — a list longer than the 16 hardcoded avatars throws IndexOutOfBoundsException. onCreateViewHolder inflates ItemTransformBinding without the parent, so item root layout params (match_parent width) are dropped. _binding!! is only valid between onCreateView and onDestroyView."
+ },
+ "java/htlong/xiii/rubiklearning/ui/transform/TransformViewModel.kt": {
+  "what": "Exposes texts: LiveData<List<String>> pre-filled with 16 strings \"This is item # 1..16\".",
+  "why": "Placeholder data source for the list; its size is coupled to the 16 avatars in TransformAdapter."
+ },
+ "res/layout/fragment_transform.xml": {
+  "what": "A full-size RecyclerView (recyclerview_transform) with LinearLayoutManager.",
+  "why": "Phone variant of the Transform list."
+ },
+ "res/layout-w600dp/fragment_transform.xml": {
+  "what": "Same RecyclerView id with GridLayoutManager, spanCount 4.",
+  "why": "The 'transform' itself: swapping the layout manager in XML turns the list into a grid without code changes."
+ },
+ "res/layout/item_transform.xml": {
+  "what": "ConstraintLayout row: ImageView (image_view_item_transform) and TextView (text_view_item_transform).",
+  "why": "Row view for phones; its ids become TransformViewHolder.imageView/textView."
+ },
+ "res/layout-w600dp/item_transform.xml": {
+  "what": "Grid-cell variant with the same two ids.",
+  "why": "Must keep identical ids to the phone version or ItemTransformBinding fields become nullable/missing."
+ },
+ "java/htlong/xiii/rubiklearning/ui/reflow/ReflowFragment.kt": {
+  "what": "Gets ReflowViewModel and observes its text into binding.textReflow; clears _binding in onDestroyView.",
+  "why": "Placeholder top-level destination (bottom bar and drawer).",
+  "issue": "duplicate",
+  "issue_note": "Line-for-line the same as SlideshowFragment and SettingsFragment apart from names; a shared base or single parameterized fragment would remove the triplication once real screens replace them."
+ },
+ "java/htlong/xiii/rubiklearning/ui/reflow/ReflowViewModel.kt": {
+  "what": "Exposes text: LiveData<String> fixed to \"This is reflow Fragment\".",
+  "why": "Placeholder state holder; no inputs, no business logic.",
+  "issue": "duplicate",
+  "issue_note": "Same as SlideshowViewModel and SettingsViewModel except for the string."
+ },
+ "res/layout/fragment_reflow.xml": {
+  "what": "ConstraintLayout with one TextView (text_reflow).",
+  "why": "Single-configuration layout; despite the name nothing here reflows by width yet."
+ },
+ "java/htlong/xiii/rubiklearning/ui/slideshow/SlideshowFragment.kt": {
+  "what": "Gets SlideshowViewModel and observes its text into binding.textSlideshow; clears _binding in onDestroyView.",
+  "why": "Placeholder top-level destination (bottom bar and drawer).",
+  "issue": "duplicate",
+  "issue_note": "Same body as ReflowFragment / SettingsFragment."
+ },
+ "java/htlong/xiii/rubiklearning/ui/slideshow/SlideshowViewModel.kt": {
+  "what": "Exposes text: LiveData<String> fixed to \"This is slideshow Fragment\".",
+  "why": "Placeholder state holder.",
+  "issue": "duplicate",
+  "issue_note": "Same as ReflowViewModel / SettingsViewModel."
+ },
+ "res/layout/fragment_slideshow.xml": {
+  "what": "ConstraintLayout with one TextView (text_slideshow).",
+  "why": "Slideshow screen body; single configuration."
+ },
+ "java/htlong/xiii/rubiklearning/ui/settings/SettingsFragment.kt": {
+  "what": "Gets SettingsViewModel and observes its text into binding.textSettings; clears _binding in onDestroyView.",
+  "why": "Settings destination — reached from the drawer on tablets and only via the overflow menu on phones.",
+  "issue": "duplicate",
+  "issue_note": "Same body as ReflowFragment / SlideshowFragment; not a real settings screen (no PreferenceFragmentCompat)."
+ },
+ "java/htlong/xiii/rubiklearning/ui/settings/SettingsViewModel.kt": {
+  "what": "Exposes text: LiveData<String> fixed to \"This is settings Fragment\".",
+  "why": "Placeholder state holder.",
+  "issue": "duplicate",
+  "issue_note": "Same as ReflowViewModel / SlideshowViewModel."
+ },
+ "res/layout/fragment_settings.xml": {
+  "what": "ConstraintLayout with one TextView (text_settings).",
+  "why": "Settings screen body; single configuration."
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "curated_on": "2026-11-28",
+ "file_hashes": {
+  "AndroidManifest.xml": "e89af1b857bba691",
+  "java/htlong/xiii/rubiklearning/MainActivity.kt": "04cd55766ae65d27",
+  "java/htlong/xiii/rubiklearning/ui/reflow/ReflowFragment.kt": "566ee5af7abe6b03",
+  "java/htlong/xiii/rubiklearning/ui/reflow/ReflowViewModel.kt": "08bc14ce804b0c4e",
+  "java/htlong/xiii/rubiklearning/ui/settings/SettingsFragment.kt": "230cba4e19889707",
+  "java/htlong/xiii/rubiklearning/ui/settings/SettingsViewModel.kt": "bf57974f5f0b2559",
+  "java/htlong/xiii/rubiklearning/ui/slideshow/SlideshowFragment.kt": "aaf1740f0fd31db7",
+  "java/htlong/xiii/rubiklearning/ui/slideshow/SlideshowViewModel.kt": "d0efe4d1f467385d",
+  "java/htlong/xiii/rubiklearning/ui/transform/TransformFragment.kt": "9f333d5267b95baf",
+  "java/htlong/xiii/rubiklearning/ui/transform/TransformViewModel.kt": "0e03b70857d83835",
+  "res/layout-w1240dp/activity_main.xml": "d10f514c1657263f",
+  "res/layout-w1240dp/app_bar_main.xml": "970f13fba65ad32b",
+  "res/layout-w1240dp/content_main.xml": "7ce683ed2a8504e2",
+  "res/layout-w600dp/activity_main.xml": "1a9ab98f671f3d06",
+  "res/layout-w600dp/app_bar_main.xml": "ef376ef0cfdc6166",
+  "res/layout-w600dp/content_main.xml": "b9394dc4b6e9d9e2",
+  "res/layout-w600dp/fragment_transform.xml": "cfa5c825b92f76ce",
+  "res/layout-w600dp/item_transform.xml": "0545c570e3642067",
+  "res/layout/activity_main.xml": "9204e3a9ea0b69d9",
+  "res/layout/app_bar_main.xml": "30712bcc1ddf2b9f",
+  "res/layout/content_main.xml": "72342e9dc348a70d",
+  "res/layout/fragment_reflow.xml": "cb36c36ffe9d1dd8",
+  "res/layout/fragment_settings.xml": "6d141fce773e9331",
+  "res/layout/fragment_slideshow.xml": "45cef9279b9f9360",
+  "res/layout/fragment_transform.xml": "761ccf9cd8397f50",
+  "res/layout/item_transform.xml": "45e0c6d3bb9c462e",
+  "res/layout/nav_header_main.xml": "5a9f1928ed8f2e75",
+  "res/menu/bottom_navigation.xml": "d3473c560c9dd9a0",
+  "res/menu/navigation_drawer.xml": "f62924ac88bdc961",
+  "res/menu/overflow.xml": "ec0e216f6df7fbd0",
+  "res/navigation/mobile_navigation.xml": "c25139ded5cacb68"
+ },
+ "layers": [
+  {
+   "id": 0,
+   "name": "Navigation wiring",
+   "sub": "nav graph + menus every screen is routed through"
+  },
+  {
+   "id": 1,
+   "name": "Shell",
+   "sub": "manifest, MainActivity and its 3 width variants of layouts"
+  },
+  {
+   "id": 2,
+   "name": "Transform",
+   "sub": "start screen: responsive list/grid"
+  },
+  {
+   "id": 3,
+   "name": "Reflow",
+   "sub": "placeholder screen"
+  },
+  {
+   "id": 4,
+   "name": "Slideshow",
+   "sub": "placeholder screen"
+  },
+  {
+   "id": 5,
+   "name": "Settings",
+   "sub": "placeholder screen, overflow-only on phones"
+  }
+ ]
+}
