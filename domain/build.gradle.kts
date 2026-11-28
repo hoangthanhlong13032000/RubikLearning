@@ -20,3 +20,8 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 }
+
+// Cho phép truyền -Df2l.out=... vào test sinh dữ liệu F2L (xem F2LCasesTest).
+tasks.test {
+    System.getProperty("f2l.out")?.let { systemProperty("f2l.out", it) }
+}

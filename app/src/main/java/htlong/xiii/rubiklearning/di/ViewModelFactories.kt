@@ -12,6 +12,7 @@ import htlong.xiii.rubiklearning.presentation.feature.learn.LearnViewModel
 import htlong.xiii.rubiklearning.presentation.feature.library.AlgorithmDetailViewModel
 import htlong.xiii.rubiklearning.presentation.feature.library.LibraryViewModel
 import htlong.xiii.rubiklearning.presentation.feature.practice.PracticeViewModel
+import htlong.xiii.rubiklearning.presentation.feature.solve.SolveViewModel
 import htlong.xiii.rubiklearning.presentation.feature.timer.TimerViewModel
 
 private val CreationExtras.container: AppContainer
@@ -53,5 +54,9 @@ val AppViewModelFactory: ViewModelProvider.Factory = viewModelFactory {
             c.generateScramble, c.observeSolves, c.addSolve, c.setPenalty, c.deleteSolve, c.clearSolves,
             clock = c.monotonicClock, wallClock = c.wallClock,
         )
+    }
+    initializer {
+        val c = container
+        SolveViewModel(c.solveCube, c.generateScramble, c.observePlaybackSpeed, c.setPlaybackSpeed)
     }
 }

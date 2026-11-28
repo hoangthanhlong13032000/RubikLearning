@@ -25,6 +25,7 @@ import htlong.xiii.rubiklearning.domain.usecase.ObservePlaybackSpeedUseCase
 import htlong.xiii.rubiklearning.domain.usecase.PrepareAlgorithmUseCase
 import htlong.xiii.rubiklearning.domain.usecase.SetLearnedUseCase
 import htlong.xiii.rubiklearning.domain.usecase.SetPlaybackSpeedUseCase
+import htlong.xiii.rubiklearning.domain.usecase.SolveCubeUseCase
 
 /**
  * Nơi duy nhất ghép các tầng lại với nhau (composition root): tạo repository của data,
@@ -66,4 +67,6 @@ class AppContainer(context: Context) {
     val setPenalty by lazy { SetPenaltyUseCase(solveRepository) }
     val deleteSolve by lazy { DeleteSolveUseCase(solveRepository) }
     val clearSolves by lazy { ClearSolvesUseCase(solveRepository) }
+
+    val solveCube by lazy { SolveCubeUseCase(contentRepository) }
 }

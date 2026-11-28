@@ -7,6 +7,8 @@ import htlong.xiii.rubiklearning.domain.cube.LastLayer
 import htlong.xiii.rubiklearning.domain.cube.Vec3
 import htlong.xiii.rubiklearning.domain.library.AlgSet
 import htlong.xiii.rubiklearning.domain.library.Algorithm
+import htlong.xiii.rubiklearning.domain.solver.CfopSolver
+import htlong.xiii.rubiklearning.domain.solver.NamedAlg
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -167,6 +169,68 @@ class ContentVerificationTest {
             }
             assertTrue("có góc bị đổi chỗ", ok)
         }
+    }
+
+    // ---- F2L ----
+
+    /** Các viên của 2 tầng dưới đang lệch khỏi chỗ (so với các tâm), ghi theo vị trí gốc. */
+    private fun displacedF2L(s: CubeState): Set<Vec3> {
+        val frame = s.frame()
+        // Viên thuộc 2 tầng dưới = viên mà chỗ đúng của nó (frame * home) nằm ở y >= 0.
+        return s.cubies.filter { (frame * it.home).y >= 0 && it.kind.name != "CENTER" }
+            .filter { it.pos != frame * it.home || it.rot != frame }
+            .map { it.home }.toSet()
+    }
+
+    @Test fun `F2L - chỉ cặp khe trước-phải bị lệch, công thức đưa cặp vào khe mà không phá gì`() {
+        val base = CubeState.SOLVED.apply("z2")
+        val frame = base.frame()
+        val fr = setOf(frame.transpose() * Vec3(1, 1, 1), frame.transpose() * Vec3(1, 0, 1))
+        forEachAlg(inSet(AlgSet.F2L)) { a, alg ->
+            val case = caseOf(a, alg)
+            val off = displacedF2L(case)
+            assertTrue("lệch $off, chỉ được lệch cặp khe trước-phải", off.isNotEmpty() && fr.containsAll(off))
+            assertTrue("chưa ghép xong", LastLayer.isF2LSolved(case.apply(alg)))
+        }
+    }
+
+    @Test fun `F2L - đủ 41 trường hợp khác nhau, mọi cách xoay của một trường hợp là cùng một tình huống`() {
+        val f2l = inSet(AlgSet.F2L)
+        assertEquals(41, f2l.size)
+        val frame = CubeState.SOLVED.apply("z2").frame()
+        val fr = listOf(frame.transpose() * Vec3(1, 1, 1), frame.transpose() * Vec3(1, 0, 1))
+        fun key(s: CubeState) = (0 until 4).minOf { k ->
+            val t = s.apply(List(k) { "U" }.joinToString(" "))
+            fr.joinToString("|") { h -> t.cubies.first { it.home == h }.let { "${it.pos}${it.rot}" } }
+        }
+        val keys = f2l.associate { a ->
+            val k = a.algs.map { key(caseOf(a, it)) }.toSet()
+            assertEquals("${a.id}: các cách xoay cho ra tình huống khác nhau", 1, k.size)
+            a.id to k.single()
+        }
+        assertEquals(41, keys.values.toSet().size)
+    }
+
+    // ---- Bộ giải ----
+
+    @Test fun `bộ giải CFOP giải được khối xáo ngẫu nhiên bằng công thức trong thư viện`() {
+        val solver = CfopSolver(
+            oll = inSet(AlgSet.OLL).map { NamedAlg(it.name, it.algs.first()) },
+            pll = inSet(AlgSet.PLL).map { NamedAlg(it.name, it.algs.first()) },
+        )
+        val rnd = java.util.Random(2024)
+        var total = 0
+        val started = System.nanoTime()
+        repeat(300) { i ->
+            val scramble = Alg.randomScramble(25, kotlin.random.Random(rnd.nextLong()))
+            val s = CubeState.SOLVED.apply(scramble)
+            val sol = solver.solve(s)
+            assertTrue("lần $i không giải xong: ${Alg.toString(scramble)}", s.apply(sol.moves).isSolved())
+            total += sol.length
+        }
+        val ms = (System.nanoTime() - started) / 1_000_000
+        println("300 khối: trung bình ${total / 300} lượt, ${ms / 300} ms mỗi khối")
+        assertTrue("trung bình quá dài: ${total / 300}", total / 300 < 80)
     }
 
     // ---- Bài học ----

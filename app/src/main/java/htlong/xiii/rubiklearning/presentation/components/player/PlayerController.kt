@@ -89,6 +89,13 @@ class PlayerController {
         scheduleForward()
     }
 
+    /** Nhảy tới sau lượt thứ [index] (không animation), vd. khi chọn một đoạn trong lời giải. */
+    fun seek(index: Int) {
+        val pb = _state.value.playback?.seek(index) ?: return
+        jumpTo(pb.cube)
+        _state.update { it.copy(playback = pb, isPlaying = false) }
+    }
+
     /** Về đầu công thức (không animation). */
     fun restart() {
         val pb = _state.value.playback ?: return

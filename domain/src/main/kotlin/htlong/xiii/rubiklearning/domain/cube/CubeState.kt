@@ -33,7 +33,7 @@ data class Cubie(val home: Vec3, val pos: Vec3, val rot: Mat3) {
  * Trạng thái khối 3x3, **bất biến**: mỗi lượt xoay trả về trạng thái mới (thuận tiện cho Compose và cho bộ giải).
  * 26 viên (bỏ viên lõi ở giữa); tâm cũng là một viên nên xoay cả khối (x y z) hay lớp giữa (M E S) đều đúng.
  */
-class CubeState private constructor(val cubies: List<Cubie>) {
+class CubeState internal constructor(val cubies: List<Cubie>) {
 
     fun apply(move: Move): CubeState {
         val axis = move.axis

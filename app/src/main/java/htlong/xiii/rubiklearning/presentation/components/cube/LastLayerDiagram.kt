@@ -25,7 +25,7 @@ private val OUTLINE = Color(0x55000000)
  * Sơ đồ tầng trên nhìn từ trên xuống, kiểu thẻ công thức quen thuộc: 3x3 ô mặt trên ở giữa,
  * thêm một dải 3 ô của mỗi mặt bên (sau ở trên, trước ở dưới, trái, phải).
  *
- * Với mask OLL / chữ thập vàng chỉ tô màu các ô cùng màu tâm trên, còn lại để xám, đúng cách nhận dạng OLL.
+ * Ô nằm ngoài nhóm đang học (theo [StickerMask], giống khối 3D) được tô xám: vd. OLL chỉ hiện ô vàng, F2L chỉ hiện cặp cần ghép.
  */
 @Composable
 fun LastLayerDiagram(state: CubeState, mask: StickerMask, modifier: Modifier = Modifier) {
@@ -57,23 +57,23 @@ private class Cell(val x: Float, val y: Float, val w: Float, val h: Float, val c
 
 private fun cells(state: CubeState, mask: StickerMask): List<Cell> {
     val up = Face.U.normal
-    val top = state.stickerAt(Vec3(0, -1, 0), up)
-    val onlyTop = mask == StickerMask.OLL || mask == StickerMask.YELLOW_CROSS
-    fun colorOf(face: Face?): Color = when {
-        face == null -> DIM
-        onlyTop && face != top -> DIM
-        else -> StickerColors.of(face)
+    val byPos = state.cubies.associateBy { it.pos }
+    // Dùng đúng quy tắc tô xám của khối 3D (StickerMask), để sơ đồ và khối luôn khớp nhau.
+    fun sticker(pos: Vec3, dir: Vec3): Color {
+        val face = state.stickerAt(pos, dir) ?: return DIM
+        val c = byPos[pos] ?: return DIM
+        return if (mask.shows(c.home, c.rot.transpose() * dir)) StickerColors.of(face) else DIM
     }
     val out = ArrayList<Cell>(21)
     // Mặt trên: hàng trên là phía sau (z = -1), cột trái là x = -1.
     for (row in -1..1) for (col in -1..1) {
-        out += Cell(0.5f + (col + 1), 0.5f + (row + 1), 1f, 1f, colorOf(state.stickerAt(Vec3(col, -1, row), up)))
+        out += Cell(0.5f + (col + 1), 0.5f + (row + 1), 1f, 1f, sticker(Vec3(col, -1, row), up))
     }
     for (i in -1..1) {
-        out += Cell(0.5f + (i + 1), 0f, 1f, 0.5f, colorOf(state.stickerAt(Vec3(i, -1, -1), Face.B.normal)))
-        out += Cell(0.5f + (i + 1), 3.5f, 1f, 0.5f, colorOf(state.stickerAt(Vec3(i, -1, 1), Face.F.normal)))
-        out += Cell(0f, 0.5f + (i + 1), 0.5f, 1f, colorOf(state.stickerAt(Vec3(-1, -1, i), Face.L.normal)))
-        out += Cell(3.5f, 0.5f + (i + 1), 0.5f, 1f, colorOf(state.stickerAt(Vec3(1, -1, i), Face.R.normal)))
+        out += Cell(0.5f + (i + 1), 0f, 1f, 0.5f, sticker(Vec3(i, -1, -1), Face.B.normal))
+        out += Cell(0.5f + (i + 1), 3.5f, 1f, 0.5f, sticker(Vec3(i, -1, 1), Face.F.normal))
+        out += Cell(0f, 0.5f + (i + 1), 0.5f, 1f, sticker(Vec3(-1, -1, i), Face.L.normal))
+        out += Cell(3.5f, 0.5f + (i + 1), 0.5f, 1f, sticker(Vec3(1, -1, i), Face.R.normal))
     }
     return out
 }

@@ -51,6 +51,15 @@ và `mask` (nhóm ô được tô màu, xem `StickerMask`); tình huống đư�
 
 Sửa hay thêm công thức chỉ cần sửa JSON rồi chạy `./gradlew :data:testDebugUnitTest`.
 
+## Bộ giải (`domain/solver`)
+
+- `Facelets` đọc 54 ô màu, báo lỗi dễ hiểu: thiếu ô, sai số lượng màu, viên không tồn tại, góc xoay sai, cạnh lật, hai viên đổi chỗ.
+- `CfopSolver` giải như người: lật trắng xuống, chữ thập, 4 cặp F2L, OLL, PLL. Chữ thập và từng cặp F2L tìm bằng
+  `MeetInTheMiddle` (tìm kiếm hai chiều trên vài viên cần theo dõi, tra bảng `MoveTable`); OLL / PLL lấy từ thư viện
+  nên mỗi đoạn có tên. Trên JVM: trung bình ~55 lượt, ~60 ms mỗi khối.
+- 41 trường hợp F2L trong thư viện được **sinh** bằng chính bộ tìm kiếm (`F2LCases`, ngắn nhất trong R U F, kèm cách
+  chỉ dùng R U nếu có). Sinh lại: `./gradlew :domain:test --tests '*F2LCasesTest*' -Df2l.out=/tmp/f2l.txt`.
+
 ## Test
 
 ```bash

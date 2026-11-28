@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 enum class AlgSet(val title: String) {
     TRIGGER("Cơ bản"),
     TWO_LOOK("2 bước"),
+    F2L("F2L"),
     OLL("OLL"),
     PLL("PLL"),
 }
