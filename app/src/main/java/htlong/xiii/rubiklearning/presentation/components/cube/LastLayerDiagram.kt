@@ -3,7 +3,7 @@ package htlong.xiii.rubiklearning.presentation.components.cube
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -28,13 +28,12 @@ private val OUTLINE = Color(0x55000000)
  * Ô nằm ngoài nhóm đang học (theo [StickerMask], giống khối 3D) được tô xám: vd. OLL chỉ hiện ô vàng, F2L chỉ hiện cặp cần ghép.
  */
 @Composable
-fun LastLayerDiagram(state: CubeState, mask: StickerMask, modifier: Modifier = Modifier) {
-    val cells = remember(state, mask) { cells(state, mask) }
+fun LastLayerDiagram(diagram: Diagram, modifier: Modifier = Modifier) {
     Canvas(modifier.aspectRatio(1f).semantics { contentDescription = "Sơ đồ tầng trên" }) {
         // Lưới 5x5 ô ảo; dải bên mỏng bằng nửa ô.
         val unit = size.minDimension / 4f
         val gap = unit * 0.06f
-        for (c in cells) {
+        for (c in diagram.cells) {
             drawRoundRect(
                 color = c.color,
                 topLeft = Offset(c.x * unit + gap, c.y * unit + gap),
@@ -53,9 +52,16 @@ fun LastLayerDiagram(state: CubeState, mask: StickerMask, modifier: Modifier = M
     }
 }
 
-private class Cell(val x: Float, val y: Float, val w: Float, val h: Float, val color: Color)
+/**
+ * Các ô đã tính sẵn của một sơ đồ. Tính bằng [diagramOf] **ngoài lúc vẽ** (trong ViewModel, luồng nền),
+ * để khi cuộn danh sách, mỗi thẻ mới chỉ còn việc vẽ.
+ */
+@Immutable
+class Diagram(val cells: List<Cell>)
 
-private fun cells(state: CubeState, mask: StickerMask): List<Cell> {
+class Cell(val x: Float, val y: Float, val w: Float, val h: Float, val color: Color)
+
+fun diagramOf(state: CubeState, mask: StickerMask): Diagram {
     val up = Face.U.normal
     val byPos = state.cubies.associateBy { it.pos }
     // Dùng đúng quy tắc tô xám của khối 3D (StickerMask), để sơ đồ và khối luôn khớp nhau.
@@ -75,5 +81,5 @@ private fun cells(state: CubeState, mask: StickerMask): List<Cell> {
         out += Cell(0f, 0.5f + (i + 1), 0.5f, 1f, sticker(Vec3(-1, -1, i), Face.L.normal))
         out += Cell(3.5f, 0.5f + (i + 1), 0.5f, 1f, sticker(Vec3(1, -1, i), Face.R.normal))
     }
-    return out
+    return Diagram(out)
 }

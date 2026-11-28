@@ -10,6 +10,7 @@ Kiến trúc chi tiết: [ARCHITECTURE.md](ARCHITECTURE.md).
 scripts/test.sh            # unit test cả 3 module, chỉ in tóm tắt + test hỏng
 scripts/test.sh domain     # một module: domain | data | app
 scripts/test.sh --build    # test rồi build APK debug
+./gradlew :app:installPreview   # bản tối ưu R8 ký key debug, để đánh giá độ mượt
 ```
 
 - JDK: `scripts/test.sh` tự tìm JDK 21. Gọi `./gradlew` trực tiếp thì cần

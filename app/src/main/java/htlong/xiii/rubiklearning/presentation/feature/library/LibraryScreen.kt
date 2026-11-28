@@ -66,11 +66,11 @@ fun LibraryScreen(
             modifier = Modifier.fillMaxSize(),
         ) {
             if (state.pinned.isNotEmpty()) {
-                item(key = "h-pinned", span = { GridItemSpan(maxLineSpan) }) {
+                item(key = "h-pinned", contentType = "header", span = { GridItemSpan(maxLineSpan) }) {
                     Text("Đang ghim (${state.pinned.size})", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 }
                 // Key riêng: cùng một thẻ vẫn còn ở nhóm gốc, mà key trong lưới không được trùng.
-                items(state.pinned, key = { "pin-" + it.id }) { card ->
+                items(state.pinned, key = { "pin-" + it.id }, contentType = { "card" }) { card ->
                     AlgorithmCard(
                         card, onClick = { onOpen(card.id) },
                         onLearned = { viewModel.toggleLearned(card.id, it) },
@@ -79,10 +79,10 @@ fun LibraryScreen(
                 }
             }
             for (section in state.sections) {
-                item(key = "h-" + section.title, span = { GridItemSpan(maxLineSpan) }) {
+                item(key = "h-" + section.title, contentType = "header", span = { GridItemSpan(maxLineSpan) }) {
                     Text(section.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
                 }
-                items(section.cards, key = { it.id }) { card ->
+                items(section.cards, key = { it.id }, contentType = { "card" }) { card ->
                     AlgorithmCard(
                         card, onClick = { onOpen(card.id) },
                         onLearned = { viewModel.toggleLearned(card.id, it) },
@@ -98,7 +98,7 @@ fun LibraryScreen(
 private fun AlgorithmCard(card: LibraryCard, onClick: () -> Unit, onLearned: (Boolean) -> Unit, onPinned: (Boolean) -> Unit) {
     ElevatedCard(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            LastLayerDiagram(card.preview, card.mask, Modifier.fillMaxWidth().padding(horizontal = 12.dp))
+            LastLayerDiagram(card.diagram, Modifier.fillMaxWidth().padding(horizontal = 12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(card.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 if (card.algCount > 1) {
